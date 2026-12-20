@@ -1215,6 +1215,80 @@ body.is-open .dock { opacity: 1; visibility: visible; transform: translate(-50%,
 .letter-dots button.active { width: 22px; background: #7d2534; }
 
 /* --------------------------------------------------------------------------
+   The surprise deck (slides from Zenii)
+   -------------------------------------------------------------------------- */
+
+.deck-thumb { flex: 0 0 92px; width: 92px; height: 62px; border-radius: 9px; overflow: hidden; background: #0b1230; box-shadow: 0 12px 24px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(255, 226, 170, .28); }
+.deck-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.deck-card { cursor: pointer; }
+.dock-btn--secret { color: #ffe1a8; }
+.dock-btn--secret svg { color: #ffd884; }
+
+.deck-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .32s ease, visibility 0s linear .32s;
+}
+.deck-modal.open { opacity: 1; visibility: visible; transition: opacity .32s ease, visibility 0s linear 0s; }
+.deck-scrim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(20, 30, 64, .68) 0%, rgba(2, 4, 12, .92) 100%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; }
+.deck-wrap { position: relative; z-index: 1; width: min(1080px, 96vw); transform: translateY(20px) scale(.97); transition: transform .5s var(--ease); }
+.deck-modal.open .deck-wrap { transform: translateY(0) scale(1); }
+.deck-panel {
+  position: relative;
+  padding: 14px 16px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 219, 158, .26);
+  background: linear-gradient(160deg, rgba(16, 24, 56, .97) 0%, rgba(6, 10, 26, .98) 100%);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .66), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.deck-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 12px; }
+.deck-kicker { font-family: var(--font-label); font-size: 9.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #ffd98f; }
+.deck-count { margin-left: auto; font-family: var(--font-label); font-size: 9.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #97a6c9; }
+.deck-full { font-family: var(--font-label); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffe8c2; text-decoration: none; padding-bottom: 1px; border-bottom: 1px solid rgba(255, 232, 194, .42); white-space: nowrap; }
+.deck-full:hover { color: #fff; border-bottom-color: rgba(255, 255, 255, .7); }
+.deck-hint { display: none; }
+.deck-close { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 231, 190, .28); background: rgba(255, 255, 255, .05); color: #ffe8c2; cursor: pointer; transition: background .2s ease, transform .22s var(--ease); }
+.deck-close svg { width: 15px; height: 15px; }
+.deck-close:hover { background: rgba(255, 255, 255, .13); transform: rotate(6deg) scale(1.04); }
+.deck-stage { display: flex; align-items: center; justify-content: center; border-radius: 12px; overflow: hidden; background: #070b1c; touch-action: pan-y; }
+.deck-stage img { display: block; max-width: 100%; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); width: auto; height: auto; border-radius: 12px; user-select: none; -webkit-user-drag: none; }
+.deck-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 13px; }
+.deck-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 11px; border: 1px solid rgba(255, 226, 178, .24); background: rgba(255, 255, 255, .05); color: #ffeacb; font-family: var(--font-ui); font-size: 11.5px; font-weight: 700; letter-spacing: .03em; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease, opacity .2s ease; }
+.deck-btn svg { width: 15px; height: 15px; }
+.deck-btn:hover { background: rgba(255, 255, 255, .11); }
+.deck-btn:active { transform: scale(.97); }
+.deck-btn[disabled] { opacity: .3; cursor: default; pointer-events: none; }
+.deck-btn--primary { color: #14203c; background: #f3cf8b; border-color: #f3cf8b; box-shadow: 0 10px 22px rgba(243, 207, 139, .2); }
+.deck-btn--primary:hover { background: #ffdfa2; border-color: #ffdfa2; }
+.deck-dots { display: flex; align-items: center; gap: 6px; }
+.deck-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 232, 194, .28); cursor: pointer; transition: width .3s var(--ease), background .25s ease; }
+.deck-dots button.active { width: 22px; background: #f3cf8b; }
+
+@media (max-width: 860px) {
+  .deck-modal { padding: 10px; }
+  .deck-panel { padding: 10px 11px 11px; border-radius: 15px; }
+  .deck-top { padding-bottom: 9px; }
+  .deck-kicker { font-size: 8.5px; letter-spacing: .13em; }
+  .deck-stage img { max-height: calc(100vh - 168px); max-height: calc(100dvh - 168px); border-radius: 9px; }
+  .deck-btn { min-height: 36px; padding: 0 11px; font-size: 10.5px; gap: 4px; }
+  .deck-btn svg { width: 13px; height: 13px; }
+  .deck-hint { display: block; margin: 9px 2px 0; font-family: var(--font-ui); font-size: 10.5px; font-weight: 600; color: #93a2c6; text-align: center; }
+}
+
+@media (max-width: 480px) {
+  .deck-kicker { display: none; }
+  .deck-count { margin-left: 0; }
+  .deck-btn span { font-size: 10px; }
+}
+
+/* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
 

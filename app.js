@@ -44,6 +44,15 @@
   var letterPrevBtn = $('#letter-prev');
   var letterCloseBtn = $('#letter-close');
   var letterDotsEl = $('#letter-dots');
+  var deckModal = $('#deck-modal');
+  var deckImg = $('#deck-img');
+  var deckCountEl = $('#deck-count');
+  var deckNextBtn = $('#deck-next');
+  var deckPrevBtn = $('#deck-prev');
+  var deckCloseBtn = $('#deck-close');
+  var deckDotsEl = $('#deck-dots');
+  var deckStage = $('#deck-stage');
+  var deckFullLink = $('#deck-full');
 
   // ------------------------------------------------------------------------
   // Toast
@@ -1690,7 +1699,7 @@
         <div class="tip">${icon('i-pointer')}<span>Drag to look around. Scroll or pinch to zoom.</span></div>
         <div class="tip">${icon('i-spark')}<span>Tap any glowing object, or wander using the chapters below.</span></div>
       </div>
-      <p class="footnote">Ten chapters. No hurry. Stay as long as you like.</p>
+      <p class="footnote">Eleven chapters. No hurry. Stay as long as you like.</p>
       <div class="valley-signature">${icon('i-heart')}<span>Built by hand, from my heart to yours.</span></div>
     `;
   }
@@ -2251,10 +2260,129 @@
   }
 
   // ------------------------------------------------------------------------
+  // The surprise from Zenii (slide deck)
+  // ------------------------------------------------------------------------
+  var DECK_SLIDES = [
+    { src: 'assets/slides/slide-1.jpg', alt: 'Slide 1: Hii hii!! My Sonii. A little surprise made with lots of love, made by Zenii.' },
+    { src: 'assets/slides/slide-2.jpg', alt: 'Slide 2: Things I secretly appreciate about you, in five notes.' },
+    { src: 'assets/slides/slide-3.jpg', alt: 'Slide 3: Official complaint report, in three funny complaints.' },
+    { src: 'assets/slides/slide-4.jpg', alt: 'Slide 4: A little reminder to enjoy today and take one step at a time.' },
+    { src: 'assets/slides/slide-5.jpg', alt: 'Slide 5: And lastly, thank you, Sonii. With love, Zenii.' }
+  ];
+  var deckOpenedOnce = false;
+  var deckOpen = false;
+  var deckIndex = 0;
+
+  function renderSurprise() {
+    return `
+      <p class="lead">She made one for me.</p>
+      <p class="hide-mobile">Zenii built this little deck herself — bows, green hearts, and a lot of emoji. I kept it here in the snow so it never gets lost. Open it and see what she noticed about me.</p>
+      <div class="envelope-card deck-card">
+        <span class="deck-thumb" aria-hidden="true"><img src="assets/slides/slide-1.jpg" alt="" loading="lazy" /></span>
+        <div class="env-copy"><strong>A surprise from Zenii</strong><span>Five slides · made for Sonii</span></div>
+      </div>
+      <button class="btn btn--gold wide" id="open-deck-btn" type="button">${icon('i-spark')}<span>${deckOpenedOnce ? 'Open her surprise again' : 'Open her surprise'}</span></button>
+      <p class="footnote">She says she is not creative. She is wrong.</p>
+    `;
+  }
+  function bindSurprise(root) {
+    var btn = $('#open-deck-btn', root);
+    if (btn) btn.addEventListener('click', openDeck);
+    var card = $('.deck-card', root);
+    if (card) card.addEventListener('click', openDeck);
+  }
+
+  function paintDeck() {
+    var slide = DECK_SLIDES[deckIndex];
+    deckImg.src = slide.src;
+    deckImg.alt = slide.alt;
+    deckCountEl.textContent = 'Slide ' + (deckIndex + 1) + ' of ' + DECK_SLIDES.length;
+    if (deckFullLink) deckFullLink.href = slide.src;
+    deckPrevBtn.disabled = deckIndex === 0;
+    deckNextBtn.innerHTML = deckIndex === DECK_SLIDES.length - 1
+      ? '<span>Finish</span>' + icon('i-heart')
+      : '<span>Next slide</span>' + icon('i-arrow-right');
+    var dots = '';
+    for (var i = 0; i < DECK_SLIDES.length; i++) {
+      dots += '<button type="button" class="' + (i === deckIndex ? 'active' : '') + '" data-deck-slide="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
+    }
+    deckDotsEl.innerHTML = dots;
+    $$('button', deckDotsEl).forEach(function (b) {
+      b.addEventListener('click', function () { setDeck(parseInt(b.getAttribute('data-deck-slide'), 10)); });
+    });
+    if (deckIndex + 1 < DECK_SLIDES.length) {
+      var next = new Image();
+      next.src = DECK_SLIDES[deckIndex + 1].src;
+    }
+  }
+
+  function setDeck(n) {
+    n = clamp(n, 0, DECK_SLIDES.length - 1);
+    if (n === deckIndex) return;
+    deckIndex = n;
+    paintDeck();
+  }
+
+  function openDeck() {
+    if (deckOpen) return;
+    deckOpenedOnce = true;
+    ensureChapter('surprise');
+    deckOpen = true;
+    deckIndex = 0;
+    paintDeck();
+    deckModal.classList.add('open');
+    deckModal.setAttribute('aria-hidden', 'false');
+    body.classList.add('deck-open');
+    if (currentChapter === 'surprise' && storyOpen) refreshPanel();
+    setTimeout(function () {
+      if (deckOpen && deckCloseBtn) { try { deckCloseBtn.focus({ preventScroll: true }); } catch (e) { deckCloseBtn.focus(); } }
+    }, 380);
+  }
+
+  function closeDeck() {
+    if (!deckOpen) return;
+    deckOpen = false;
+    deckModal.classList.remove('open');
+    deckModal.setAttribute('aria-hidden', 'true');
+    body.classList.remove('deck-open');
+    if (currentChapter === 'surprise' && storyOpen) refreshPanel();
+    var btn = document.getElementById('open-deck-btn');
+    if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  deckNextBtn.addEventListener('click', function () {
+    if (deckIndex >= DECK_SLIDES.length - 1) closeDeck();
+    else setDeck(deckIndex + 1);
+  });
+  deckPrevBtn.addEventListener('click', function () { setDeck(deckIndex - 1); });
+  deckCloseBtn.addEventListener('click', closeDeck);
+  var deckScrim = $('.deck-scrim', deckModal);
+  if (deckScrim) deckScrim.addEventListener('click', closeDeck);
+
+  var deckStartX = 0, deckStartY = 0, deckTracking = false;
+  if (deckStage) {
+    deckStage.addEventListener('pointerdown', function (e) {
+      deckTracking = true;
+      deckStartX = e.clientX;
+      deckStartY = e.clientY;
+    });
+    deckStage.addEventListener('pointerup', function (e) {
+      if (!deckTracking) return;
+      deckTracking = false;
+      var dx = e.clientX - deckStartX;
+      var dy = e.clientY - deckStartY;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+      if (dx < 0) { if (deckIndex < DECK_SLIDES.length - 1) setDeck(deckIndex + 1); }
+      else setDeck(deckIndex - 1);
+    });
+    deckStage.addEventListener('pointercancel', function () { deckTracking = false; });
+  }
+
+  // ------------------------------------------------------------------------
   // Chapter registry
   // ------------------------------------------------------------------------
   var CHAPTERS = [
-    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Ten little chapters, one Himalayan night', render: renderValley, bind: bindValley },
+    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Eleven little chapters, one Himalayan night', render: renderValley, bind: bindValley },
     { id: 'heart', icon: 'i-heart', title: 'A heart that beats for you', kicker: 'The crystal love meter', sub: 'No limit. It overflowed a long time ago.', render: renderHeart, bind: bindHeart },
     { id: 'jar', icon: 'i-jar', title: 'Twelve little promises', kicker: 'The jar of promises', sub: 'Sealed in glass and starlight', render: renderPromises, bind: bindPromises },
     { id: 'bridge', icon: 'i-bridge', title: 'Assam to Arughat', kicker: 'The starlight bridge', sub: 'Distance means nothing when you mean everything', render: renderBridge, bind: bindBridge },
@@ -2263,6 +2391,7 @@
     { id: 'lanterns', icon: 'i-lantern', title: 'Wishes on the wind', kicker: 'Eight Nepali sky lanterns', sub: 'Floating from my sky to yours', render: renderLanterns, bind: bindLanterns },
     { id: 'tree', icon: 'i-tree', title: 'The compliment tree', kicker: 'Eight ornaments · eight truths', sub: 'Every ornament holds something true about you', render: renderTree, bind: bindTree },
     { id: 'hug', icon: 'i-hug', title: 'A very warm Christmas hug', kicker: 'Hold on for as long as you like', sub: 'No distance is too far for a proper hug', render: renderHug, bind: bindHug },
+    { id: 'surprise', icon: 'i-spark', title: 'A surprise from Zenii', kicker: 'One more secret', sub: 'She made this one herself. Five little slides.', render: renderSurprise, bind: bindSurprise },
     { id: 'letter', icon: 'i-letter', title: 'A letter, sealed in wax', kicker: 'Three pages from Sushanta', sub: 'Some things are better written by hand', render: renderLetter, bind: bindLetter }
   ];
 
@@ -2543,6 +2672,7 @@
     lanterns: { yaw: 0.02, pitch: 0.06, dist: 28.0, target: [-0.5, 9.7, -9.5] },
     tree: { yaw: 0.42, pitch: 0.16, dist: 17.4, target: [13.0, 5.3, -8.0] },
     hug: { yaw: -0.34, pitch: 0.14, dist: 9.2, target: [-8.6, 2.9, 12.0] },
+    surprise: { yaw: 0.06, pitch: 0.2, dist: 32.0, target: [0, 6.5, -6.0] },
     letter: { yaw: Math.PI, pitch: 0.22, dist: 10.0, target: [0, 2.3, 14.2] }
   };
   var PITCH_MIN = 0.015, PITCH_MAX = 1.02, DIST_MIN = 4.5, DIST_MAX = 70.0;
@@ -2807,6 +2937,12 @@
   // Keyboard shortcuts
   // ------------------------------------------------------------------------
   window.addEventListener('keydown', function (e) {
+    if (deckOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); closeDeck(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (deckIndex >= DECK_SLIDES.length - 1) closeDeck(); else setDeck(deckIndex + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); setDeck(deckIndex - 1); }
+      return;
+    }
     if (letterOpen) {
       if (e.key === 'Escape') { e.preventDefault(); closeLetterModal(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); if (letterPage >= LETTER_PAGES.length - 1) closeLetterModal(); else setLetterPage(letterPage + 1, false); }

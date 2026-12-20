@@ -59,7 +59,7 @@
         </div>
       </div>
       <div class="progress" aria-live="polite">
-        <span><strong id="progress-count">0</strong> / 10 memories</span>
+        <span><strong id="progress-count">0</strong> / 11 memories</span>
         <span id="progress-dots" class="progress-dots" aria-hidden="true"></span>
       </div>
     </header>
@@ -103,6 +103,7 @@
       <button class="dock-btn" data-chapter="tree" type="button"><svg aria-hidden="true"><use href="#i-tree"></use></svg><span>Tree</span></button>
       <span class="dock-divider" aria-hidden="true"></span>
       <button id="dock-hug" class="dock-btn dock-btn--hold" type="button"><svg aria-hidden="true"><use href="#i-hug"></use></svg><span>Hold hug</span></button>
+      <button class="dock-btn dock-btn--secret" data-chapter="surprise" type="button"><svg aria-hidden="true"><use href="#i-spark"></use></svg><span>Secret</span></button>
       <button class="dock-btn" data-chapter="letter" type="button"><svg aria-hidden="true"><use href="#i-letter"></use></svg><span>Letter</span></button>
     </nav>
   </div>
@@ -132,6 +133,38 @@
           </button>
         </div>
       </article>
+    </div>
+  </div>
+
+  <!-- The surprise deck, slide by slide -->
+  <div id="deck-modal" class="deck-modal" aria-hidden="true">
+    <div class="deck-scrim" data-close-deck></div>
+    <div class="deck-wrap" role="dialog" aria-modal="true" aria-labelledby="deck-heading">
+      <div class="deck-panel">
+        <div class="deck-top">
+          <span id="deck-heading" class="deck-kicker">A surprise from Zenii</span>
+          <a id="deck-full" class="deck-full" href="assets/slides/slide-1.jpg" target="_blank" rel="noopener">Full size</a>
+          <span id="deck-count" class="deck-count">Slide 1 of 5</span>
+          <button id="deck-close" class="deck-close" type="button" aria-label="Close the surprise">
+            <svg aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div id="deck-stage" class="deck-stage">
+          <img id="deck-img" src="assets/slides/slide-1.jpg" alt="Surprise slide 1 of 5" draggable="false" />
+        </div>
+        <p class="deck-hint">Small on a phone? Tap “Full size” to read it big.</p>
+        <div class="deck-bottom">
+          <button id="deck-prev" class="deck-btn" type="button">
+            <svg aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            <span>Back</span>
+          </button>
+          <div id="deck-dots" class="deck-dots" aria-label="Surprise slides"></div>
+          <button id="deck-next" class="deck-btn deck-btn--primary" type="button">
+            <span>Next slide</span>
+            <svg aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
