@@ -12,6 +12,7 @@ This is a separate project from the original `merry-christmas-zenii` repo. The o
 - `styles.css` — layout, visual design, and mobile styles
 - `app.js` — 3D scene, chapters, and interactions
 - `vendor/three.min.js` — local Three.js library
+- `assets/slides/` — the five slides of the surprise deck (chapter 10, “Secret”)
 
 ## Hosting
 
