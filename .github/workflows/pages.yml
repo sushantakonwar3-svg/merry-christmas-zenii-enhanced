@@ -1,4 +1,4 @@
-name: Build and deploy site
+name: Deploy site
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -21,34 +21,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch site files
+      - name: Collect site files
         run: |
           set -euo pipefail
-          base="https://merry-christmas-zenii-2l8bbm.freebuff.site"
-          mkdir -p _site/vendor _site/assets/slides vendor assets/slides
-          for f in index.html styles.css app.js; do
-            curl -fsSL "$base/$f" -o "_site/$f"
-            cp "_site/$f" "$f"
-          done
-          curl -fsSL "$base/vendor/three.min.js" -o _site/vendor/three.min.js
-          cp _site/vendor/three.min.js vendor/three.min.js
-          for i in 1 2 3 4 5; do
-            curl -fsSL "$base/assets/slides/slide-$i.jpg" -o "_site/assets/slides/slide-$i.jpg"
-            cp "_site/assets/slides/slide-$i.jpg" "assets/slides/slide-$i.jpg"
-          done
-
-      - name: Commit site files to main
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html styles.css app.js vendor/three.min.js assets
-          if git diff --cached --quiet; then
-            echo "Site files are already up to date."
-          else
-            git commit -m "Update site files from live site [skip ci]"
-            git push origin HEAD:main
-          fi
+          mkdir -p _site
+          cp index.html styles.css app.js _site/
+          cp -r vendor _site/vendor
+          cp -r assets _site/assets
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
