@@ -2383,8 +2383,8 @@
   // ------------------------------------------------------------------------
   var HER_PHOTO = 'assets/photos/zenii.jpg';
   // The "- Topic" upload of Wo Taazgi blocks embedding, so the player uses the
-  // official Sony Music video of the same song. The link goes to her own track.
-  var HER_SONG = { id: 'suC_Y2eZtAw', title: 'Dil Se Dil', film: 'Sita Ramam', start: 56, musicId: 'YaTLIC8FXMo', musicStart: 38 };
+  // official Sony Music video of the same song.
+  var HER_SONG = { id: 'suC_Y2eZtAw', title: 'Dil Se Dil', film: 'Sita Ramam', start: 56 };
   var songPlayedOnce = false;
 
   function renderPhoto() {
@@ -2426,13 +2426,6 @@
     frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     wrap.appendChild(frame);
     slot.appendChild(wrap);
-    var link = document.createElement('a');
-    link.className = 'song-link';
-    link.href = 'https://music.youtube.com/watch?v=' + HER_SONG.musicId + '&t=' + HER_SONG.musicStart + 's';
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = 'Open “Wo Taazgi” on YouTube Music';
-    slot.appendChild(link);
     btn.remove();
     showToast('The best part of “Wo Taazgi”. 🎶', 2600);
   }

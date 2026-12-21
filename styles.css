@@ -1337,19 +1337,7 @@ body.is-open .dock { opacity: 1; visibility: visible; transform: translate(-50%,
   box-shadow: 0 14px 30px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255, 224, 170, .18);
 }
 .song-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.song-link {
-  display: block;
-  margin: -2px 0 12px;
-  text-align: center;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .02em;
-  color: #ffd9a0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.song-link:hover { color: #fff0cd; }
+.song-slot { margin-bottom: 12px; }
 
 @media (max-width: 860px) {
   .photo-card { transform: rotate(-.8deg); }
