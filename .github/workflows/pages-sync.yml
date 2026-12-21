@@ -1,0 +1,28 @@
+name: Sync site from production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull live files
+        run: |
+          curl -fsSL 'https://merry-christmas-zenii-2l8bbm.freebuff.site/app.js?sync=hugplus2' -o app.js
+          curl -fsSL 'https://merry-christmas-zenii-2l8bbm.freebuff.site/styles.css?sync=hugplus2' -o styles.css
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- app.js styles.css; then
+            echo 'No change.'
+            exit 0
+          fi
+          git config user.name 'Freebuff'
+          git config user.email 'noreply@freebuff.com'
+          git add app.js styles.css
+          git commit -m 'Sync improved hug features'
+          git push
