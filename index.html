@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050919" />
+  <meta name="description" content="A Himalayan winter wonderland made for Zenii — a 3D Christmas gift with promises, stars, lanterns, music, and a letter from Sushanta." />
+  <title>Merry Christmas, Zenii — A Himalayan Winter Wonderland</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070c22'/%3E%3Cpath d='M32 8c1.8 13.2 10.8 22.2 24 24-13.2 1.8-22.2 10.8-24 24-1.8-13.2-10.8-22.2-24-24 13.2-1.8 22.2-10.8 24-24Z' fill='%23f3cf8b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- 3D scene -->
+  <div id="scene" aria-hidden="true"></div>
+  <div class="scene-shade" aria-hidden="true"></div>
+  <div id="hug-glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Global sound control -->
+  <button id="sound-toggle" class="sound-btn" type="button" aria-label="Turn sound on" aria-pressed="false" title="Sound">
+    <svg class="sound-icon sound-icon--off" aria-hidden="true"><use href="#i-mute"></use></svg>
+    <svg class="sound-icon sound-icon--on" aria-hidden="true"><use href="#i-volume"></use></svg>
+  </button>
+
+  <!-- Cinematic opening -->
+  <section id="intro" class="intro" aria-labelledby="hero-title">
+    <div class="intro-content">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#i-star4"></use></svg> For Zenii <span class="eyebrow-dot"></span> Christmas 2026</p>
+      <h1 id="hero-title" class="hero-title">
+        <span class="title-line">Merry</span>
+        <span class="title-line">Christmas,</span>
+        <span class="title-name">Zenii.</span>
+      </h1>
+      <p class="lede">A little Himalayan wonderland, tucked inside one gift. Open it to find a song, a few promises, and all the love I could fit under one sky.</p>
+      <div class="intro-cta">
+        <button id="open-gift" class="btn btn-open" type="button">
+          <svg aria-hidden="true"><use href="#i-gift"></use></svg>
+          <span>Open your gift</span>
+          <svg class="btn-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+        <span class="intro-hint">or tap the glowing gift</span>
+      </div>
+      <p class="intro-footer"><span>From Assam to Arughat, with love</span><svg aria-hidden="true"><use href="#i-heart"></use></svg></p>
+    </div>
+  </section>
+
+  <!-- World interface -->
+  <div id="chrome" class="chrome">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#i-star4"></use></svg></span>
+        <div class="brand-text">
+          <span class="brand-name"><span class="brand-long">Zenii's Winter Wonderland</span><span class="brand-short">Zenii's Wonderland</span></span>
+          <span class="brand-sub">A Himalayan Christmas</span>
+        </div>
+      </div>
+      <div class="progress" aria-live="polite">
+        <span><strong id="progress-count">0</strong> / 14 memories</span>
+        <span id="progress-dots" class="progress-dots" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <aside id="story" class="story" aria-hidden="true" aria-label="Chapter story">
+      <div class="story-head">
+        <div id="story-icon" class="story-icon" aria-hidden="true"></div>
+        <div class="story-heading">
+          <div id="story-kicker" class="story-kicker"></div>
+          <h2 id="story-title" class="story-title"></h2>
+          <p id="story-sub" class="story-sub"></p>
+        </div>
+        <button id="story-close" class="story-close" type="button" aria-label="Close story">
+          <svg aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div id="story-body" class="story-body"></div>
+      <div class="story-foot">
+        <button id="prev-chapter" class="foot-btn" type="button">
+          <svg aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+          <span>Back</span>
+        </button>
+        <span id="chapter-count" class="chapter-count">01 / 10</span>
+        <button id="next-chapter" class="foot-btn" type="button">
+          <span>Next</span>
+          <svg aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+    </aside>
+
+    <nav id="dock" class="dock" aria-label="Chapters">
+      <button class="dock-btn" data-chapter="valley" type="button"><svg aria-hidden="true"><use href="#i-mountain"></use></svg><span>Valley</span></button>
+      <button class="dock-btn" data-chapter="heart" type="button"><svg aria-hidden="true"><use href="#i-heart"></use></svg><span>Heart</span></button>
+      <button class="dock-btn" data-chapter="jar" type="button"><svg aria-hidden="true"><use href="#i-jar"></use></svg><span>Promises</span></button>
+      <button class="dock-btn" data-chapter="bridge" type="button"><svg aria-hidden="true"><use href="#i-bridge"></use></svg><span>Bridge</span></button>
+      <button class="dock-btn" data-chapter="music" type="button"><svg aria-hidden="true"><use href="#i-music"></use></svg><span>Music</span></button>
+      <button class="dock-btn" data-chapter="photo" type="button"><svg aria-hidden="true"><use href="#i-heart"></use></svg><span>Photo</span></button>
+      <button class="dock-btn" data-chapter="chat" type="button"><svg aria-hidden="true"><use href="#i-letter"></use></svg><span>Chat</span></button>
+      <button class="dock-btn" data-chapter="stars" type="button"><svg aria-hidden="true"><use href="#i-star"></use></svg><span>Stars</span></button>
+      <button class="dock-btn" data-chapter="lanterns" type="button"><svg aria-hidden="true"><use href="#i-lantern"></use></svg><span>Lanterns</span></button>
+      <button class="dock-btn" data-chapter="tree" type="button"><svg aria-hidden="true"><use href="#i-tree"></use></svg><span>Tree</span></button>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <button id="dock-hug" class="dock-btn dock-btn--hold" type="button"><svg aria-hidden="true"><use href="#i-hug"></use></svg><span>Hold hug</span></button>
+      <button class="dock-btn dock-btn--secret" data-chapter="surprise" type="button"><svg aria-hidden="true"><use href="#i-spark"></use></svg><span>Secret</span></button>
+      <button class="dock-btn" data-chapter="story" type="button"><svg aria-hidden="true"><use href="#i-star"></use></svg><span>Story</span></button>
+      <button class="dock-btn" data-chapter="letter" type="button"><svg aria-hidden="true"><use href="#i-letter"></use></svg><span>Letter</span></button>
+    </nav>
+  </div>
+
+  <!-- The letter, as a real reading experience -->
+  <div id="letter-modal" class="letter-modal" aria-hidden="true">
+    <div class="letter-scrim" data-close-letter></div>
+    <div class="letter-wrap" role="dialog" aria-modal="true" aria-labelledby="letter-heading">
+      <button id="letter-close" class="letter-close" type="button" aria-label="Close letter">
+        <svg aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <article class="letter-paper">
+        <div class="letter-top">
+          <span>From Assam, with love</span>
+          <span id="letter-page-label">Page 1 of 3</span>
+        </div>
+        <div id="letter-content" class="letter-content"></div>
+        <div class="letter-bottom">
+          <button id="letter-prev" class="letter-btn" type="button">
+            <svg aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            <span>Back</span>
+          </button>
+          <div id="letter-dots" class="letter-dots" aria-label="Letter pages"></div>
+          <button id="letter-next" class="letter-btn letter-btn--primary" type="button">
+            <span>Next page</span>
+            <svg aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- The surprise deck, slide by slide -->
+  <div id="deck-modal" class="deck-modal" aria-hidden="true">
+    <div class="deck-scrim" data-close-deck></div>
+    <div class="deck-wrap" role="dialog" aria-modal="true" aria-labelledby="deck-heading">
+      <div class="deck-panel">
+        <div class="deck-top">
+          <span id="deck-heading" class="deck-kicker">A surprise from Zenii</span>
+          <a id="deck-full" class="deck-full" href="assets/slides/slide-1.jpg" target="_blank" rel="noopener">Full size</a>
+          <span id="deck-count" class="deck-count">Slide 1 of 5</span>
+          <button id="deck-close" class="deck-close" type="button" aria-label="Close the surprise">
+            <svg aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div id="deck-stage" class="deck-stage">
+          <img id="deck-img" src="assets/slides/slide-1.jpg" alt="Surprise slide 1 of 5" draggable="false" />
+        </div>
+        <p class="deck-hint">Small on a phone? Tap “Full size” to read it big.</p>
+        <div class="deck-bottom">
+          <button id="deck-prev" class="deck-btn" type="button">
+            <svg aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            <span>Back</span>
+          </button>
+          <div id="deck-dots" class="deck-dots" aria-label="Surprise slides"></div>
+          <button id="deck-next" class="deck-btn deck-btn--primary" type="button">
+            <span>Next slide</span>
+            <svg aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden YouTube player: tries the original song, falls back to a soft synth -->
+  <div id="yt-bgm" aria-hidden="true"></div>
+
+  <!-- Hidden player for the best part of her song, behind the photo -->
+  <div id="yt-hersong" aria-hidden="true"></div>
+
+  <!-- Icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-star4" viewBox="0 0 24 24"><path d="M12 1.8c.7 5.9 4.3 9.5 10.2 10.2-5.9.7-9.5 4.3-10.2 10.2C11.3 16.3 7.7 12.7 1.8 12 7.7 11.3 11.3 7.7 12 1.8Z" fill="currentColor"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.7a5.4 5.4 0 0 0-7.7 0L12 5.8l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.7Z" fill="currentColor"/></symbol>
+      <symbol id="i-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19.5 9 7l3.8 7.2L15 11l6.5 8.5h-19Z"/><path d="m6.7 11.6 2.3 1.5 2.1-2.2M13 13.8l2-1.4 1.8 1.6"/></symbol>
+      <symbol id="i-jar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6.5h8M9 6.5V4.8h6v1.7M7 10.2c-1 .9-1.6 2.2-1.6 3.8v3.5a3 3 0 0 0 3 3h7.2a3 3 0 0 0 3-3V14c0-1.6-.6-2.9-1.6-3.8"/><circle cx="10" cy="14" r=".9" fill="currentColor" stroke="none"/><circle cx="14.3" cy="16.2" r=".7" fill="currentColor" stroke="none"/><circle cx="13.4" cy="11.7" r=".6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-bridge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7.5M21 18V7.5M3 11c5.2 0 7.8-2.3 9-4.8 1.2 2.5 3.8 4.8 9 4.8M3 18h18M7 14.5v3.5M12 12v6M17 14.5v3.5"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.4 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5L2.5 9.3l6.6-.9L12 2.4Z" fill="currentColor"/></symbol>
+      <symbol id="i-lantern" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6M10 3.5c-2.8 2.1-4 5-4 8.1 0 3.3 1.3 6.2 3.4 7.9h5.2c2.1-1.7 3.4-4.6 3.4-7.9 0-3.1-1.2-6-4-8.1M12 19.5V22"/><path d="M8 11.6h8" opacity=".55"/></symbol>
+      <symbol id="i-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 8.2 8h2.1L6.5 12.8h3L5.2 18h13.6l-4.3-5.2h3L13.7 8h2.1L12 2.5ZM12 18v3.5"/></symbol>
+      <symbol id="i-hug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15.8 6.3a4 4 0 0 1 3.7 5.4c-.7 1.8-2.8 3.7-7.5 6.8-4.7-3.1-6.8-5-7.5-6.8a4 4 0 0 1 7.5-2.3 4 4 0 0 1 3.8-3.1Z" fill="currentColor" stroke="none"/><path d="M5.3 18.9c1.8 1.3 4.2 1.2 6.7-.3 2.5 1.5 4.9 1.6 6.7-.3"/></symbol>
+      <symbol id="i-letter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.2" width="18" height="13.6" rx="2.4"/><path d="m4 7 8 6 8-6"/><path d="m4 17 5.3-5M20 17l-5.3-5" opacity=".55"/></symbol>
+      <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v6.8a1.2 1.2 0 0 0 1.2 1.2h11.6a1.2 1.2 0 0 0 1.2-1.2v-6.8M12 8.5v12M12 8.5C10.3 4.7 6 4.2 6.5 7.2c.3 1.3 3 1.3 5.5 1.3Zm0 0c1.7-3.8 6-4.3 5.5-1.3-.3 1.3-3 1.3-5.5 1.3Z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.3l4.2 3.5V6L7.3 9.5H4ZM15 9a4.3 4.3 0 0 1 0 6M17.8 6.2a8.2 8.2 0 0 1 0 11.6"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.3l4.2 3.5V6L7.3 9.5H4ZM15.5 9.5l5 5M20.5 9.5l-5 5"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 3.7 10.2l6.5 2.5 2.5 6.5 7.8-15.7Z"/><path d="m10.2 12.7 4.6-4.6"/></symbol>
+      <symbol id="i-pointer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V4.8a1.5 1.5 0 0 1 3 0v5.7m0-2.1a1.5 1.5 0 0 1 3 0v2.6m0-1.5a1.5 1.5 0 0 1 3 0V14c0 3.3-2.2 5.8-5.5 5.8-2.4 0-3.8-1-5.1-2.9l-3.1-4.7a1.5 1.5 0 0 1 2.3-1.9L9 12.4"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.7 9l5.3 1.7-5.3 1.8L12 18l-1.7-5.5L5 10.7 10.3 9 12 3.5ZM19 16v4M17 18h4M5 3v3M3.5 4.5h3"/></symbol>
+    </defs>
+  </svg>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
