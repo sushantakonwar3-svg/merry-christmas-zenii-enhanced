@@ -123,8 +123,9 @@ body.sound-on .sound-icon--on { opacity: 1; transform: scale(1); }
 body.sound-on .sound-icon--off { opacity: 0; transform: scale(.7); }
 body.sound-on .sound-btn { color: var(--gold-bright); background: rgba(33, 38, 68, .72); border-color: rgba(255, 226, 173, .46); }
 
-/* Hidden YouTube host for the optional original song */
-#yt-bgm {
+/* Hidden YouTube hosts: the original song, and her song behind the photo */
+#yt-bgm,
+#yt-hersong {
   position: fixed;
   left: -9999px;
   top: -9999px;
@@ -1326,6 +1327,15 @@ body.is-open .dock { opacity: 1; visibility: visible; transform: translate(-50%,
   color: #5a4633;
 }
 .song-slot:empty { display: none; }
+.song-note {
+  margin: 10px 0 4px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: .01em;
+  color: #ffd9a0;
+}
 .song-video {
   position: relative;
   width: 100%;

@@ -258,8 +258,8 @@
       });
     } catch (e) { bgmPlayer = null; }
   }
-  window.onYouTubeIframeAPIReady = initYT;
-  if (window.YT && window.YT.Player) initYT();
+  window.onYouTubeIframeAPIReady = function () { initYT(); initHerSong(); };
+  if (window.YT && window.YT.Player) { initYT(); initHerSong(); }
 
   function startBgm() {
     if (!soundOn || !bgmReady || !bgmPlayer || bgmBlocked || lullabyPlaying) return;
@@ -293,6 +293,7 @@
       if (!lullabyPlaying) startBgm();
     } else {
       pauseBgm();
+      pauseHerSong(false);
       stopHugChord();
     }
     updateAmbient();
@@ -2383,9 +2384,97 @@
   // ------------------------------------------------------------------------
   var HER_PHOTO = 'assets/photos/zenii.jpg';
   // The "- Topic" upload of Wo Taazgi blocks embedding, so the player uses the
-  // official Sony Music video of the same song.
+  // official Sony Music video of the same song, heard in the background.
   var HER_SONG = { id: 'suC_Y2eZtAw', title: 'Dil Se Dil', film: 'Sita Ramam', start: 56 };
-  var songPlayedOnce = false;
+  var HER_VOL = 45;
+  var herPlayer = null;
+  var herReady = false;
+  var herStarted = false;
+  var herOn = false;
+  var herWanted = false;
+  var herSeen = false;
+  var herHadBgm = false;
+
+  function initHerSong() {
+    if (herPlayer || !window.YT || !window.YT.Player) return;
+    if (!HER_SONG || !document.getElementById('yt-hersong')) return;
+    try {
+      herPlayer = new window.YT.Player('yt-hersong', {
+        width: '1',
+        height: '1',
+        videoId: HER_SONG.id,
+        playerVars: { autoplay: 0, start: HER_SONG.start, controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0, modestbranding: 1 },
+        events: {
+          onReady: function (e) {
+            herReady = true;
+            try { e.target.setVolume(HER_VOL); } catch (err) {}
+            if (herWanted) {
+              try {
+                if (!herStarted) { e.target.seekTo(HER_SONG.start, true); herStarted = true; }
+                e.target.playVideo();
+              } catch (err) {}
+            }
+          },
+          onStateChange: function (e) {
+            if (!window.YT || !window.YT.PlayerState) return;
+            if (e.data === window.YT.PlayerState.PLAYING) {
+              herOn = true;
+              herStarted = true;
+              photoSongUI();
+            } else if (e.data === window.YT.PlayerState.PAUSED || e.data === window.YT.PlayerState.ENDED) {
+              herOn = false;
+              photoSongUI();
+            }
+          },
+          onError: function () { herReady = false; herOn = false; }
+        }
+      });
+    } catch (e) { herPlayer = null; }
+  }
+
+  function photoSongUI() {
+    if (!storyBodyEl || currentChapter !== 'photo') return;
+    var btn = $('#song-play', storyBodyEl);
+    if (btn) {
+      var label = btn.querySelector('span');
+      if (label) label.textContent = herOn ? 'Pause the song' : 'Play the best part';
+    }
+    var note = $('#song-note', storyBodyEl);
+    if (note) {
+      note.textContent = herOn
+        ? 'Now playing — the best part of “Wo Taazgi”. 🎶'
+        : '“Wo Taazgi” from Dil Se Dil, from 0:56 — the part I replay the most. Tap play.';
+    }
+  }
+
+  function startHerSong() {
+    herWanted = true;
+    herSeen = true;
+    herHadBgm = ytPlaying;
+    pauseBgm();
+    initHerSong();
+    if (herReady && herPlayer) {
+      try {
+        if (!herStarted) { herPlayer.seekTo(HER_SONG.start, true); herStarted = true; }
+        herPlayer.setVolume(HER_VOL);
+        herPlayer.playVideo();
+        herOn = true;
+      } catch (e) {}
+    }
+    photoSongUI();
+  }
+
+  function pauseHerSong(resumeBgm) {
+    herWanted = false;
+    herOn = false;
+    herSeen = false;
+    if (herReady && herPlayer) {
+      try { herPlayer.pauseVideo(); } catch (e) {}
+    }
+    if (resumeBgm && herHadBgm && soundOn && !lullabyPlaying) startBgm();
+    herHadBgm = false;
+    photoSongUI();
+  }
 
   function renderPhoto() {
     return `
@@ -2395,39 +2484,27 @@
         <div class="photo-frame"><img src="${HER_PHOTO}" alt="Zenii in her pink top, smiling up at the camera" loading="lazy" /></div>
         <figcaption>Cosy top, big glasses, that small smile. My favourite photo of you.</figcaption>
       </figure>
-      <div id="song-slot" class="song-slot"></div>
-      <button class="btn btn--gold wide" id="song-play" type="button">${icon('i-music')}<span>${songPlayedOnce ? 'Play it again' : 'Play the best part'}</span></button>
-      <p class="footnote">“Wo Taazgi” from Dil Se Dil, from 0:56 — the part I replay the most.</p>
+      <button class="btn btn--gold wide" id="song-play" type="button">${icon('i-music')}<span>${herOn ? 'Pause the song' : 'Play the best part'}</span></button>
+      <p class="song-note" id="song-note">${herOn ? 'Now playing — the best part of “Wo Taazgi”. 🎶' : '“Wo Taazgi” from Dil Se Dil, from 0:56 — the part I replay the most. Tap play.'}</p>
     `;
   }
 
   function bindPhoto(root) {
     var btn = $('#song-play', root);
-    var slot = $('#song-slot', root);
-    if (btn && slot) btn.addEventListener('click', function () { playHerSong(btn, slot); });
+    if (btn) btn.addEventListener('click', function () {
+      if (herOn) pauseHerSong(false);
+      else startHerSong();
+    });
     var img = $('.photo-frame img', root);
     if (img) img.addEventListener('error', function () {
       var frame = img.parentNode;
       if (frame) frame.classList.add('photo-frame--empty');
       img.remove();
     });
-  }
-
-  function playHerSong(btn, slot) {
-    songPlayedOnce = true;
-    pauseBgm();
-    var wrap = document.createElement('div');
-    wrap.className = 'song-video';
-    var frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube.com/embed/' + HER_SONG.id + '?start=' + HER_SONG.start + '&autoplay=1&rel=0&playsinline=1&modestbranding=1';
-    frame.title = '“Wo Taazgi” — the best part';
-    frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-    frame.setAttribute('allowfullscreen', '');
-    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    wrap.appendChild(frame);
-    slot.appendChild(wrap);
-    btn.remove();
-    showToast('The best part of “Wo Taazgi”. 🎶', 2600);
+    // She hears her song as soon as the photo shows. This runs inside the
+    // click that opened the chapter, so the browser allows sound.
+    if (!herOn) startHerSong();
+    else photoSongUI();
   }
 
   // ------------------------------------------------------------------------
@@ -2523,6 +2600,7 @@
     storyEl.classList.add('open');
     storyEl.setAttribute('aria-hidden', 'false');
     refreshPanel();
+    if (id !== 'photo' && herSeen) pauseHerSong(true);
     if (!opts.keepCamera) applyView(id);
     updateViewTargets();
   }
@@ -2540,6 +2618,7 @@
   function closeStory() {
     if (!storyOpen) return;
     storyOpen = false;
+    if (herSeen) pauseHerSong(true);
     storyEl.classList.remove('open');
     storyEl.setAttribute('aria-hidden', 'true');
     updateDock();
@@ -2585,6 +2664,7 @@
     body.classList.add('is-open');
     setSound(true);
     ensureAudio();
+    initHerSong();
     playArpeggio([523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98], 82);
     var gx = giftGroup.position.x;
     spawnBurst(new THREE.Vector3(gx, 3.4, 0.3), 0xffd884, 110);
