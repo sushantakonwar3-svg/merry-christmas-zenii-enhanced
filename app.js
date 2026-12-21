@@ -1699,7 +1699,7 @@
         <div class="tip">${icon('i-pointer')}<span>Drag to look around. Scroll or pinch to zoom.</span></div>
         <div class="tip">${icon('i-spark')}<span>Tap any glowing object, or wander using the chapters below.</span></div>
       </div>
-      <p class="footnote">Eleven chapters. No hurry. Stay as long as you like.</p>
+      <p class="footnote">Twelve chapters. No hurry. Stay as long as you like.</p>
       <div class="valley-signature">${icon('i-heart')}<span>Built by hand, from my heart to yours.</span></div>
     `;
   }
@@ -2379,14 +2379,74 @@
   }
 
   // ------------------------------------------------------------------------
+  // Her photo and our song
+  // ------------------------------------------------------------------------
+  var HER_PHOTO = 'assets/photos/zenii.jpg';
+  // The "- Topic" upload of Wo Taazgi blocks embedding, so the player uses the
+  // official Sony Music video of the same song. The link goes to her own track.
+  var HER_SONG = { id: 'suC_Y2eZtAw', title: 'Dil Se Dil', film: 'Sita Ramam', start: 56, musicId: 'YaTLIC8FXMo', musicStart: 38 };
+  var songPlayedOnce = false;
+
+  function renderPhoto() {
+    return `
+      <p class="lead">This face. The whole night is for this face.</p>
+      <figure class="photo-card">
+        <span class="photo-tape" aria-hidden="true"></span>
+        <div class="photo-frame"><img src="${HER_PHOTO}" alt="Zenii in her pink top, smiling up at the camera" loading="lazy" /></div>
+        <figcaption>Cosy top, big glasses, that small smile. My favourite photo of you.</figcaption>
+      </figure>
+      <div id="song-slot" class="song-slot"></div>
+      <button class="btn btn--gold wide" id="song-play" type="button">${icon('i-music')}<span>${songPlayedOnce ? 'Play it again' : 'Play the best part'}</span></button>
+      <p class="footnote">“Wo Taazgi” from Dil Se Dil, from 0:56 — the part I replay the most.</p>
+    `;
+  }
+
+  function bindPhoto(root) {
+    var btn = $('#song-play', root);
+    var slot = $('#song-slot', root);
+    if (btn && slot) btn.addEventListener('click', function () { playHerSong(btn, slot); });
+    var img = $('.photo-frame img', root);
+    if (img) img.addEventListener('error', function () {
+      var frame = img.parentNode;
+      if (frame) frame.classList.add('photo-frame--empty');
+      img.remove();
+    });
+  }
+
+  function playHerSong(btn, slot) {
+    songPlayedOnce = true;
+    pauseBgm();
+    var wrap = document.createElement('div');
+    wrap.className = 'song-video';
+    var frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube.com/embed/' + HER_SONG.id + '?start=' + HER_SONG.start + '&autoplay=1&rel=0&playsinline=1&modestbranding=1';
+    frame.title = '“Wo Taazgi” — the best part';
+    frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    wrap.appendChild(frame);
+    slot.appendChild(wrap);
+    var link = document.createElement('a');
+    link.className = 'song-link';
+    link.href = 'https://music.youtube.com/watch?v=' + HER_SONG.musicId + '&t=' + HER_SONG.musicStart + 's';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open “Wo Taazgi” on YouTube Music';
+    slot.appendChild(link);
+    btn.remove();
+    showToast('The best part of “Wo Taazgi”. 🎶', 2600);
+  }
+
+  // ------------------------------------------------------------------------
   // Chapter registry
   // ------------------------------------------------------------------------
   var CHAPTERS = [
-    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Eleven little chapters, one Himalayan night', render: renderValley, bind: bindValley },
+    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Twelve little chapters, one Himalayan night', render: renderValley, bind: bindValley },
     { id: 'heart', icon: 'i-heart', title: 'A heart that beats for you', kicker: 'The crystal love meter', sub: 'No limit. It overflowed a long time ago.', render: renderHeart, bind: bindHeart },
     { id: 'jar', icon: 'i-jar', title: 'Twelve little promises', kicker: 'The jar of promises', sub: 'Sealed in glass and starlight', render: renderPromises, bind: bindPromises },
     { id: 'bridge', icon: 'i-bridge', title: 'Assam to Arughat', kicker: 'The starlight bridge', sub: 'Distance means nothing when you mean everything', render: renderBridge, bind: bindBridge },
     { id: 'music', icon: 'i-music', title: 'Your crystal music box', kicker: 'For my favorite singer', sub: 'Play a note, or let it sing you a lullaby', render: renderMusic, bind: bindMusic },
+    { id: 'photo', icon: 'i-heart', title: 'The face behind every song', kicker: 'Your photo, our song', sub: '“Wo Taazgi” · from the part I replay', render: renderPhoto, bind: bindPhoto },
     { id: 'stars', icon: 'i-star', title: 'Your heart constellation', kicker: 'Ten stars · ten reasons', sub: 'Light every star and watch the heart appear', render: renderStars, bind: bindStars },
     { id: 'lanterns', icon: 'i-lantern', title: 'Wishes on the wind', kicker: 'Eight Nepali sky lanterns', sub: 'Floating from my sky to yours', render: renderLanterns, bind: bindLanterns },
     { id: 'tree', icon: 'i-tree', title: 'The compliment tree', kicker: 'Eight ornaments · eight truths', sub: 'Every ornament holds something true about you', render: renderTree, bind: bindTree },
@@ -2672,6 +2732,7 @@
     lanterns: { yaw: 0.02, pitch: 0.06, dist: 28.0, target: [-0.5, 9.7, -9.5] },
     tree: { yaw: 0.42, pitch: 0.16, dist: 17.4, target: [13.0, 5.3, -8.0] },
     hug: { yaw: -0.34, pitch: 0.14, dist: 9.2, target: [-8.6, 2.9, 12.0] },
+    photo: { yaw: 0.02, pitch: 0.12, dist: 24.0, target: [0, 6.0, -4.0] },
     surprise: { yaw: 0.06, pitch: 0.2, dist: 32.0, target: [0, 6.5, -6.0] },
     letter: { yaw: Math.PI, pitch: 0.22, dist: 10.0, target: [0, 2.3, 14.2] }
   };

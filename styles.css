@@ -1271,6 +1271,93 @@ body.is-open .dock { opacity: 1; visibility: visible; transform: translate(-50%,
 .deck-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 232, 194, .28); cursor: pointer; transition: width .3s var(--ease), background .25s ease; }
 .deck-dots button.active { width: 22px; background: #f3cf8b; }
 
+/* --------------------------------------------------------------------------
+   Her photo and our song
+   -------------------------------------------------------------------------- */
+
+.photo-card {
+  position: relative;
+  margin: 2px 0 15px;
+  padding: 9px 9px 0;
+  border-radius: 15px;
+  background: linear-gradient(160deg, #fdf7ec 0%, #f1e5d3 100%);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .7);
+  transform: rotate(-1.1deg);
+}
+.photo-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 76px;
+  height: 19px;
+  transform: translateX(-50%) rotate(-2.4deg);
+  background: rgba(255, 236, 189, .62);
+  border-left: 1px solid rgba(190, 160, 110, .28);
+  border-right: 1px solid rgba(190, 160, 110, .28);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .16);
+}
+.photo-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 9px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #131b39 0%, #070b1c 100%);
+}
+.photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+.photo-frame--empty::after {
+  content: 'Photo'; 
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-label);
+  font-size: 9px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: rgba(255, 224, 170, .5);
+}
+.photo-card figcaption {
+  padding: 9px 6px 11px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #5a4633;
+}
+.song-slot:empty { display: none; }
+.song-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #070b1c;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255, 224, 170, .18);
+}
+.song-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.song-link {
+  display: block;
+  margin: -2px 0 12px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: #ffd9a0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.song-link:hover { color: #fff0cd; }
+
+@media (max-width: 860px) {
+  .photo-card { transform: rotate(-.8deg); }
+  .photo-frame { aspect-ratio: 3 / 4; width: min(78%, 232px); height: auto; margin: 0 auto; }
+  .photo-frame img { object-position: 50% 8%; }
+  .photo-card figcaption { font-size: 13px; padding: 8px 4px 9px; }
+}
+
 @media (max-width: 860px) {
   .deck-modal { padding: 10px; }
   .deck-panel { padding: 10px 11px 11px; border-radius: 15px; }
