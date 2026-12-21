@@ -289,12 +289,16 @@
     if (soundOn) {
       ensureAudio();
       startAmbient();
-      if (isHugging) startHugChord();
+      if (isHugging) {
+        startHugChord();
+        startHugHeartbeat();
+      }
       if (!lullabyPlaying) startBgm();
     } else {
       pauseBgm();
       pauseHerSong(false);
       stopHugChord();
+      stopHugHeartbeat();
     }
     updateAmbient();
   }
@@ -2144,6 +2148,9 @@
   var hugHoldStart = 0;
   var hugStage = 0;
   var hugLongest = 0;
+  var hugStayOffer = false;
+  var hugStayFrom = 0;
+  var hugBeatTimer = null;
   var HUG_STAGES = [0, 3, 7, 12, 20, 30];
   var HUG_LINES = [
     'I am holding you close, Zenii.',
@@ -2162,6 +2169,57 @@
     'This is the best part of my day.'
   ];
 
+  function playHeartThump(warm) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      for (var i = 0; i < 2; i++) {
+        var at = now + i * 0.19;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(warm ? 54 : 62, at);
+        osc.frequency.exponentialRampToValueAtTime(36, at + 0.2);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime((warm ? 0.075 : 0.055) * (i ? 0.62 : 1), at + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(at);
+        osc.stop(at + 0.26);
+      }
+    } catch (e) {}
+  }
+
+  function queueHugHeartbeat() {
+    if (!isHugging || !soundOn) return;
+    var beatMs = (0.95 + Math.min(hugStage, 5) * 0.12) * 1000;
+    hugBeatTimer = setTimeout(function () {
+      hugBeatTimer = null;
+      if (!isHugging || !soundOn) return;
+      playHeartThump(hugStage >= 3);
+      queueHugHeartbeat();
+    }, beatMs);
+  }
+
+  function startHugHeartbeat() {
+    if (!soundOn) return;
+    stopHugHeartbeat();
+    playHeartThump(hugStage >= 3);
+    queueHugHeartbeat();
+  }
+
+  function stopHugHeartbeat() {
+    if (hugBeatTimer) { clearTimeout(hugBeatTimer); hugBeatTimer = null; }
+  }
+
+  function updateHugStay() {
+    var stay = document.getElementById('hug-stay');
+    if (stay) stay.hidden = !(hugStayOffer && !isHugging);
+  }
+
   function updateHugHold() {
     if (!isHugging || !hugHoldStart) return;
     var secs = Math.max(0, (Date.now() - hugHoldStart) / 1000);
@@ -2172,6 +2230,8 @@
     if (status) status.textContent = HUG_LINES[stage];
     var timer = document.getElementById('hug-timer');
     if (timer) timer.textContent = 'Held for ' + Math.floor(secs) + 's · ' + HUG_NOTES[stage];
+    var breath = document.getElementById('hug-breath-text');
+    if (breath) breath.textContent = (secs % 8) < 4 ? 'Breathe in…' : 'Breathe out…';
     var pad = document.getElementById('hug-pad');
     if (pad) {
       pad.classList.toggle('deep', secs >= 6);
@@ -2193,13 +2253,23 @@
         <span class="hug-pad__label">${holding ? 'I am holding you close' : 'Press and hold'}</span>
       </button>
       <p class="hug-status${holding ? ' is-holding' : ''}" id="hug-status">${holding ? HUG_LINES[hugStage] : 'Take a breath. I am right here.'}</p>
+      <p class="hug-breath-text" id="hug-breath-text" aria-live="off">${holding ? 'Breathe in…' : ''}</p>
       <p class="hug-timer" id="hug-timer">${timerText}</p>
+      <button class="hug-stay" id="hug-stay" type="button" hidden>
+        <span>Stay a little longer?</span>
+        <small>10 more seconds</small>
+      </button>
       <p class="footnote">No distance is too far for a proper hug.</p>
     `;
   }
   function bindHug(root) {
     var pad = $('#hug-pad', root);
     if (!pad) return;
+    var stay = $('#hug-stay', root);
+    if (stay) stay.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!isHugging) setHug(true, 'stay');
+    });
     pad.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       setHug(true, 'hold');
@@ -2220,6 +2290,7 @@
       if (hugSource === 'hold') setHug(false, 'hold');
     });
     updateHugUI();
+    updateHugStay();
   }
   function updateHugUI() {
     if (dockHugBtn) dockHugBtn.classList.toggle('holding', isHugging);
@@ -2238,6 +2309,9 @@
       status.textContent = isHugging ? HUG_LINES[hugStage] : 'Take a breath. I am right here.';
       status.classList.toggle('is-holding', isHugging);
     }
+    var breath = document.getElementById('hug-breath-text');
+    if (breath) breath.textContent = isHugging ? 'Breathe in…' : '';
+    updateHugStay();
   }
   function setHug(active, source) {
     source = source || 'release';
@@ -2250,14 +2324,22 @@
         if (soundOn) {
           setBgmVolume(10);
           startHugChord();
+          startHugHeartbeat();
         }
         updateAmbient();
         spawnBurst(new THREE.Vector3(-8.6, 3.4, 12.0), 0xff8fb3, 40);
-        showToast('The warmest Christmas hug, sent across the miles.', 2800);
-        hugHoldStart = Date.now();
+        hugStayOffer = false;
+        hugHoldStart = Date.now() - (source === 'stay' ? hugStayFrom * 1000 : 0);
         hugStage = 0;
         if (hugHoldTimer) clearInterval(hugHoldTimer);
         hugHoldTimer = setInterval(updateHugHold, 250);
+        if (source === 'stay') {
+          if (hugAutoTimer) { clearTimeout(hugAutoTimer); hugAutoTimer = null; }
+          hugAutoTimer = setTimeout(function () {
+            hugAutoTimer = null;
+            if (hugSource === 'stay') setHug(false, 'auto');
+          }, 10000);
+        }
       }
       updateHugUI();
       updateHugHold();
@@ -2272,9 +2354,12 @@
       hugHoldStart = 0;
       hugStage = 0;
       if (held > hugLongest) hugLongest = held;
+      hugStayOffer = held >= 1;
+      hugStayFrom = held;
       if (soundOn) {
         setBgmVolume(lullabyPlaying ? BGM_VOL : (isHugging ? 10 : BGM_VOL));
         stopHugChord();
+        stopHugHeartbeat();
       }
       updateAmbient();
       updateHugUI();
@@ -2283,6 +2368,13 @@
         if (held >= 1) timerEl.textContent = 'You held on for ' + held + 's. My arms are still there.';
         else if (hugLongest > 0) timerEl.textContent = 'Your longest hug: ' + hugLongest + 's. Can you beat it?';
       }
+      updateHugStay();
+      if (hugStayOffer) setTimeout(function () {
+        var stayEl = document.getElementById('hug-stay');
+        if (stayEl && !stayEl.hidden) {
+          try { stayEl.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); } catch (e) {}
+        }
+      }, 60);
       if (held >= 8) showToast('That was a ' + held + '-second hug. I felt every one of them.', 3200);
     }
   }
@@ -2965,6 +3057,9 @@
     var page = LETTER_PAGES[letterPage];
     var html = '<h3 id="letter-heading">' + page.heading + '</h3>';
     page.paras.forEach(function (p) { html += '<p>' + p + '</p>'; });
+    if (page.signature && hugLongest > 0) {
+      html += '<p class="letter-hug">Your longest hug this visit: <strong>' + hugLongest + (hugLongest === 1 ? ' second' : ' seconds') + '</strong>. I kept it.</p>';
+    }
     if (page.signature) html += '<p class="signature"><small>Forever yours,</small>Sushanta <span class="sig-heart">❤</span></p>';
     letterContentEl.innerHTML = html;
     letterContentEl.scrollTop = 0;
@@ -3596,7 +3691,8 @@
         discovered: Array.from(discovered), loveLevel: loveLevel, promiseIdx: promiseIdx,
         starsLit: starsLit.slice(), cometT: cometT, cometFlying: cometFlying,
         lullabyPlaying: lullabyPlaying, isHugging: isHugging, hugSource: hugSource,
-        hugLongest: hugLongest, bridgeSends: bridgeSends, heartTapCount: heartTapCount,
+        hugLongest: hugLongest, hugStayOffer: hugStayOffer, hugStage: hugStage,
+        bridgeSends: bridgeSends, heartTapCount: heartTapCount,
         letterOpen: letterOpen, letterPage: letterPage, soundOn: soundOn,
         discoveredCount: discovered.size
       };
