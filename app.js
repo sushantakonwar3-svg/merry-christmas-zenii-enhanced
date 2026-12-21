@@ -2516,6 +2516,49 @@
     });
   }
 
+  // ------------------------------------------------------------------------
+  // "Our story, so far" (PDF from Google Drive)
+  // ------------------------------------------------------------------------
+  var STORY_PDF = 'assets/docs/zenii-story.pdf';
+  var STORY_PARTS = [
+    ['1', 'Where it began', 'The group chat, the novel, and the message that started it all.'],
+    ['2', 'The way you talk', 'Teasing, emojis, and the little words only we use.'],
+    ['3', 'What Zenii appreciates', 'Five qualities, each one with a reason.'],
+    ['4', 'The scrapbook', 'Her first Canva project, page by page.'],
+    ['5', 'When Sonii saw it', '“priceless for me.”'],
+    ['6', 'Sonii\u2019s Christmas website', 'The other half of the same effort.'],
+    ['7', 'Little details worth keeping', 'Green and purple, and one assistant named Zee.']
+  ];
+
+  function renderStoryDoc() {
+    var rows = '';
+    for (var i = 0; i < STORY_PARTS.length; i++) {
+      rows += '<li class="doc-row"><span class="doc-num">' + STORY_PARTS[i][0] + '</span>' +
+        '<span class="doc-row-text"><strong>' + STORY_PARTS[i][1] + '</strong>' +
+        '<em>' + STORY_PARTS[i][2] + '</em></span></li>';
+    }
+    return `
+      <p class="lead">Seven pages. Everything so far, kept in one place.</p>
+      <div class="doc-card">
+        <p class="doc-kicker">Our Story, So Far</p>
+        <p class="doc-sub">A little record of how two people became important to each other · For Zenii &amp; Sonii</p>
+        <ol class="doc-list">${rows}</ol>
+      </div>
+      <a class="btn btn--gold wide" href="${STORY_PDF}" target="_blank" rel="noopener">${icon('i-letter')}<span>Read our story</span></a>
+      <a class="btn btn--glass wide" href="${STORY_PDF}" download="Zenii-and-Sonii-The-Story-So-Far.pdf">${icon('i-arrow-right')}<span>Save a copy</span></a>
+      <p class="song-note">&#8220;One step at a time naa, Sonii. You&#8217;re already doing better than you think.&#8221;</p>
+    `;
+  }
+
+  function bindStoryDoc(root) {
+    var links = $$('a[href="' + STORY_PDF + '"]', root);
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener('click', function () {
+        showToast('Opening Our Story, So Far');
+      });
+    }
+  }
+
   function bindPhoto(root) {
     var btn = $('#song-play', root);
     if (btn) btn.addEventListener('click', function () {
@@ -2538,7 +2581,7 @@
   // Chapter registry
   // ------------------------------------------------------------------------
   var CHAPTERS = [
-    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Thirteen little chapters, one Himalayan night', render: renderValley, bind: bindValley },
+    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Fourteen little chapters, one Himalayan night', render: renderValley, bind: bindValley },
     { id: 'heart', icon: 'i-heart', title: 'A heart that beats for you', kicker: 'The crystal love meter', sub: 'No limit. It overflowed a long time ago.', render: renderHeart, bind: bindHeart },
     { id: 'jar', icon: 'i-jar', title: 'Twelve little promises', kicker: 'The jar of promises', sub: 'Sealed in glass and starlight', render: renderPromises, bind: bindPromises },
     { id: 'bridge', icon: 'i-bridge', title: 'Assam to Arughat', kicker: 'The starlight bridge', sub: 'Distance means nothing when you mean everything', render: renderBridge, bind: bindBridge },
@@ -2550,6 +2593,7 @@
     { id: 'tree', icon: 'i-tree', title: 'The compliment tree', kicker: 'Eight ornaments · eight truths', sub: 'Every ornament holds something true about you', render: renderTree, bind: bindTree },
     { id: 'hug', icon: 'i-hug', title: 'A very warm Christmas hug', kicker: 'Hold on for as long as you like', sub: 'No distance is too far for a proper hug', render: renderHug, bind: bindHug },
     { id: 'surprise', icon: 'i-spark', title: 'A surprise from Zenii', kicker: 'One more secret', sub: 'She made this one herself. Five little slides.', render: renderSurprise, bind: bindSurprise },
+    { id: 'story', icon: 'i-star', title: 'Our story, so far', kicker: 'Seven pages, kept in one place', sub: '“One step at a time naa, Sonii”', render: renderStoryDoc, bind: bindStoryDoc },
     { id: 'letter', icon: 'i-letter', title: 'A letter, sealed in wax', kicker: 'Three pages from Sushanta', sub: 'Some things are better written by hand', render: renderLetter, bind: bindLetter }
   ];
 
