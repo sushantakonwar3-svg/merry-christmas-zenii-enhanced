@@ -2385,7 +2385,9 @@
   var HER_PHOTO = 'assets/photos/zenii.jpg';
   // The "- Topic" upload of Wo Taazgi blocks embedding, so the player uses the
   // official Sony Music video of the same song, heard in the background.
-  var HER_SONG = { id: 'suC_Y2eZtAw', title: 'Dil Se Dil', film: 'Sita Ramam', start: 56 };
+  // start 40 sits a few seconds before the "woh taazgi hai jisse phool bhi jale"
+  // chorus, so the line she loves lands right away.
+  var HER_SONG = { id: 'suC_Y2eZtAw', title: 'Dil Se Dil', film: 'Sita Ramam', start: 40, part: 'woh taazgi hai jisse phool bhi jale' };
   var HER_VOL = 45;
   var herPlayer = null;
   var herReady = false;
@@ -2442,8 +2444,8 @@
     var note = $('#song-note', storyBodyEl);
     if (note) {
       note.textContent = herOn
-        ? 'Now playing — the best part of “Wo Taazgi”. 🎶'
-        : '“Wo Taazgi” from Dil Se Dil, from 0:56 — the part I replay the most. Tap play.';
+        ? 'Now playing — “woh taazgi hai jisse phool bhi jale… chamak se chand bhi dhale”. 🎶'
+        : 'Tap play for the “woh taazgi hai jisse phool bhi jale” part. 🎶';
     }
   }
 
@@ -2485,7 +2487,7 @@
         <figcaption>Cosy top, big glasses, that small smile. My favourite photo of you.</figcaption>
       </figure>
       <button class="btn btn--gold wide" id="song-play" type="button">${icon('i-music')}<span>${herOn ? 'Pause the song' : 'Play the best part'}</span></button>
-      <p class="song-note" id="song-note">${herOn ? 'Now playing — the best part of “Wo Taazgi”. 🎶' : '“Wo Taazgi” from Dil Se Dil, from 0:56 — the part I replay the most. Tap play.'}</p>
+      <p class="song-note" id="song-note">${herOn ? 'Now playing — “woh taazgi hai jisse phool bhi jale… chamak se chand bhi dhale”. 🎶' : 'Tap play for the “woh taazgi hai jisse phool bhi jale” part. 🎶'}</p>
     `;
   }
 
@@ -2516,7 +2518,7 @@
     { id: 'jar', icon: 'i-jar', title: 'Twelve little promises', kicker: 'The jar of promises', sub: 'Sealed in glass and starlight', render: renderPromises, bind: bindPromises },
     { id: 'bridge', icon: 'i-bridge', title: 'Assam to Arughat', kicker: 'The starlight bridge', sub: 'Distance means nothing when you mean everything', render: renderBridge, bind: bindBridge },
     { id: 'music', icon: 'i-music', title: 'Your crystal music box', kicker: 'For my favorite singer', sub: 'Play a note, or let it sing you a lullaby', render: renderMusic, bind: bindMusic },
-    { id: 'photo', icon: 'i-heart', title: 'The face behind every song', kicker: 'Your photo, our song', sub: '“Wo Taazgi” · from the part I replay', render: renderPhoto, bind: bindPhoto },
+    { id: 'photo', icon: 'i-heart', title: 'The face behind every song', kicker: 'Your photo, our song', sub: '“Wo Taazgi” · woh taazgi hai jisse phool bhi jale', render: renderPhoto, bind: bindPhoto },
     { id: 'stars', icon: 'i-star', title: 'Your heart constellation', kicker: 'Ten stars · ten reasons', sub: 'Light every star and watch the heart appear', render: renderStars, bind: bindStars },
     { id: 'lanterns', icon: 'i-lantern', title: 'Wishes on the wind', kicker: 'Eight Nepali sky lanterns', sub: 'Floating from my sky to yours', render: renderLanterns, bind: bindLanterns },
     { id: 'tree', icon: 'i-tree', title: 'The compliment tree', kicker: 'Eight ornaments · eight truths', sub: 'Every ornament holds something true about you', render: renderTree, bind: bindTree },
