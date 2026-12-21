@@ -2491,6 +2491,31 @@
     `;
   }
 
+  // ------------------------------------------------------------------------
+  // The first chat (screenshot from Google Drive)
+  // ------------------------------------------------------------------------
+  var CHAT_PHOTO = 'assets/photos/first-chat.jpg';
+
+  function renderChat() {
+    return `
+      <p class="lead">Before the snow, there was this.</p>
+      <figure class="chat-card">
+        <div class="chat-frame"><img src="${CHAT_PHOTO}" alt="Our first chat on the phone: hello, mr. sushant?, and what she said after she read the story" loading="lazy" /></div>
+        <figcaption>NOV 17, 00:41 · “I just finished reding it hehe”</figcaption>
+      </figure>
+      <p class="song-note">This is where the story began. You read my words, then the messages stopped. I still keep this picture.</p>
+    `;
+  }
+
+  function bindChat(root) {
+    var img = $('.chat-frame img', root);
+    if (img) img.addEventListener('error', function () {
+      var frame = img.parentNode;
+      if (frame) frame.classList.add('photo-frame--empty');
+      img.remove();
+    });
+  }
+
   function bindPhoto(root) {
     var btn = $('#song-play', root);
     if (btn) btn.addEventListener('click', function () {
@@ -2513,12 +2538,13 @@
   // Chapter registry
   // ------------------------------------------------------------------------
   var CHAPTERS = [
-    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Twelve little chapters, one Himalayan night', render: renderValley, bind: bindValley },
+    { id: 'valley', icon: 'i-mountain', title: 'A world made for you', kicker: 'The valley at night', sub: 'Thirteen little chapters, one Himalayan night', render: renderValley, bind: bindValley },
     { id: 'heart', icon: 'i-heart', title: 'A heart that beats for you', kicker: 'The crystal love meter', sub: 'No limit. It overflowed a long time ago.', render: renderHeart, bind: bindHeart },
     { id: 'jar', icon: 'i-jar', title: 'Twelve little promises', kicker: 'The jar of promises', sub: 'Sealed in glass and starlight', render: renderPromises, bind: bindPromises },
     { id: 'bridge', icon: 'i-bridge', title: 'Assam to Arughat', kicker: 'The starlight bridge', sub: 'Distance means nothing when you mean everything', render: renderBridge, bind: bindBridge },
     { id: 'music', icon: 'i-music', title: 'Your crystal music box', kicker: 'For my favorite singer', sub: 'Play a note, or let it sing you a lullaby', render: renderMusic, bind: bindMusic },
     { id: 'photo', icon: 'i-heart', title: 'The face behind every song', kicker: 'Your photo, our song', sub: '“Wo Taazgi” · woh taazgi hai jisse phool bhi jale', render: renderPhoto, bind: bindPhoto },
+    { id: 'chat', icon: 'i-letter', title: 'Where it all started', kicker: 'The first chat', sub: '“mr. sushant?” · NOV 17, 00:41', render: renderChat, bind: bindChat },
     { id: 'stars', icon: 'i-star', title: 'Your heart constellation', kicker: 'Ten stars · ten reasons', sub: 'Light every star and watch the heart appear', render: renderStars, bind: bindStars },
     { id: 'lanterns', icon: 'i-lantern', title: 'Wishes on the wind', kicker: 'Eight Nepali sky lanterns', sub: 'Floating from my sky to yours', render: renderLanterns, bind: bindLanterns },
     { id: 'tree', icon: 'i-tree', title: 'The compliment tree', kicker: 'Eight ornaments · eight truths', sub: 'Every ornament holds something true about you', render: renderTree, bind: bindTree },
@@ -2808,6 +2834,7 @@
     tree: { yaw: 0.42, pitch: 0.16, dist: 17.4, target: [13.0, 5.3, -8.0] },
     hug: { yaw: -0.34, pitch: 0.14, dist: 9.2, target: [-8.6, 2.9, 12.0] },
     photo: { yaw: 0.02, pitch: 0.12, dist: 24.0, target: [0, 6.0, -4.0] },
+    chat: { yaw: 0.02, pitch: 0.12, dist: 24.0, target: [0, 6.0, -4.0] },
     surprise: { yaw: 0.06, pitch: 0.2, dist: 32.0, target: [0, 6.5, -6.0] },
     letter: { yaw: Math.PI, pitch: 0.22, dist: 10.0, target: [0, 2.3, 14.2] }
   };

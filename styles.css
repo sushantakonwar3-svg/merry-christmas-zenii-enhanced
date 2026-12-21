@@ -1348,6 +1348,27 @@ body.is-open .dock { opacity: 1; visibility: visible; transform: translate(-50%,
 }
 .song-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .song-slot { margin-bottom: 12px; }
+.chat-card {
+  margin: 2px 0 15px;
+  text-align: center;
+}
+.chat-frame {
+  position: relative;
+  width: min(100%, 300px);
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #131b39 0%, #070b1c 100%);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .44), 0 0 0 1px rgba(255, 224, 170, .16);
+}
+.chat-frame img { display: block; width: 100%; height: auto; }
+.chat-card figcaption {
+  margin-top: 9px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: #ffd9a0;
+}
 
 @media (max-width: 860px) {
   .photo-card { transform: rotate(-.8deg); }
