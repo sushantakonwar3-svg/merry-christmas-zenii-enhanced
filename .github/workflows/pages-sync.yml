@@ -1,0 +1,58 @@
+name: Sync live site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pull live files
+        run: |
+          set -euo pipefail
+          curl -fsS https://merry-christmas-zenii-2l8bbm.freebuff.site/app.js -o app.js
+          curl -fsS https://merry-christmas-zenii-2l8bbm.freebuff.site/styles.css -o styles.css
+          curl -fsS https://merry-christmas-zenii-2l8bbm.freebuff.site/index.html -o index.html
+          mkdir -p assets/docs
+          curl -fsS https://merry-christmas-zenii-2l8bbm.freebuff.site/assets/docs/zenii-story.pdf -o assets/docs/zenii-story.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app.js styles.css index.html assets/docs/zenii-story.pdf
+          git diff --cached --quiet || git commit -m "Sync live site files [skip ci]"
+          git push
+
+      - name: Collect site files
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html styles.css app.js _site/
+          cp -r vendor _site/vendor
+          cp -r assets _site/assets
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: sync
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
