@@ -1141,6 +1141,7 @@
     new THREE.Vector3(11.2, 3.42, 0)
   );
   var cometMesh, cometHalo, cometTrail = [], cometT = 0.06, cometDir = 1, cometFlying = false;
+  var bridgeSends = 0;
 
   function makeTower(x, labelText, orbColorHex, haloMap) {
     var tg = new THREE.Group();
@@ -1670,6 +1671,26 @@
   var heartCompleted = false;
   var levelPct = [20, 45, 70, 95, 100, 100];
   var levelLabel = ['20%', '45%', '70%', '95%', '100%', '∞%'];
+  var heartMaxLines = [
+    'Still ∞%. The meter gave up counting a long time ago.',
+    'The crystal is full. My heart is still filling.',
+    'Keep tapping. Every beat is still for you, Zenii.',
+    'No ceiling. No limit. Just more.',
+    'This meter broke on purpose. I wanted it that way.',
+    'Another beat? Good. I was hoping you would stay.'
+  ];
+
+  function spawnHeartFloat() {
+    var meter = document.querySelector('.love-meter');
+    if (!meter) return;
+    var h = document.createElement('span');
+    h.className = 'float-heart';
+    h.textContent = '♥';
+    h.style.left = (22 + Math.random() * 56).toFixed(1) + '%';
+    h.style.setProperty('--rot', (Math.random() * 30 - 15).toFixed(0) + 'deg');
+    meter.appendChild(h);
+    setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 1600);
+  }
 
   var lullabyTimers = [];
   var silentNight = [
@@ -1728,7 +1749,7 @@
     var maxed = loveLevel >= 6;
     var pct = levelPct[loveLevel - 1];
     var noteText;
-    if (maxed) noteText = 'The meter overflowed a long time ago. ∞% — beyond the Himalayas.';
+    if (maxed) noteText = heartMaxLines[Math.max(0, heartTapCount - 1) % heartMaxLines.length];
     else if (heartTapCount === 0) noteText = 'Tap the heart in the valley, or send a heartbeat below.';
     else noteText = ['One little beat.', 'It is getting warmer.', 'Almost full.', 'So close to overflowing.', 'One more beat.'][Math.min(loveLevel - 1, 4)] || 'Keep going.';
     return `
@@ -1737,9 +1758,10 @@
         <div class="love-meter__top"><span>Crystal love meter</span><strong>${maxed ? '∞%' : pct}</strong></div>
         <div class="love-track"><div class="love-fill" style="width:${pct}%"></div></div>
         <p class="love-note">${noteText}</p>
+        ${maxed ? `<p class="love-beats" id="love-beats">${heartTapCount} heartbeats so far · all yours</p>` : ''}
       </div>
       <button class="btn btn--rose wide" id="heartbeat-btn" type="button">${icon('i-heart')}<span>${maxed ? 'Send another heartbeat' : 'Send a heartbeat'}</span></button>
-      <p class="footnote">No limit. It overflowed a long time ago.</p>
+      <p class="footnote">${maxed ? 'Full is not a stop sign. Tap as long as you like.' : 'No limit. It overflowed a long time ago.'}</p>
     `;
   }
   function bindHeart(root) {
@@ -1759,11 +1781,12 @@
       playArpeggio([523.25, 659.25, 783.99, 1046.5, 1318.51], 82);
       showToast('Love meter overflowed. ∞% — beyond the Himalayas, Zenii.', 3600);
     } else if (maxed) {
-      showToast('Still overflowing. It has no upper limit.', 2200);
+      if (heartTapCount % 10 === 0) showToast('Ten more heartbeats. Still counting. Still yours.', 2200);
     } else {
       showToast('Heart pulsed. The crystal is filling up.', 1800);
     }
     if (currentChapter === 'heart' && storyOpen) refreshPanel();
+    if (maxed && currentChapter === 'heart' && storyOpen) spawnHeartFloat();
   }
 
   // ------------------------------------------------------------------------
@@ -1779,6 +1802,7 @@
       dots += '<i class="' + cls + '"></i>';
     }
     var btnText = !has ? 'Unfold the first promise' : (promiseIdx === promises.length - 1 ? 'Read them again' : 'Draw another promise');
+    var allSeen = promisesSeen.size >= promises.length;
     return `
       <p class="lead">Twelve little promises, sealed in glass and starlight.</p>
       <p class="hide-mobile">No big speeches. Just quiet, everyday things I mean with my whole chest.</p>
@@ -1790,6 +1814,7 @@
           <span>Forever, Sushanta</span>
         </div>
       </div>
+      ${allSeen ? `<p class="gift-complete">${icon('i-heart')}<span>All twelve read. All twelve true. Every one of them is for you.</span></p>` : ''}
       <button class="btn btn--gold wide" id="draw-promise" type="button">${icon('i-jar')}<span>${btnText}</span></button>
       <p class="footnote">Tap the jar in the valley any time to pull out another.</p>
     `;
@@ -1829,6 +1854,7 @@
         <div class="place right"><span class="place-dot place-dot--rose"></span><strong>Arughat</strong><small>where you are</small></div>
       </div>
       <p class="bridge-status">${status}</p>
+      ${bridgeSends > 0 ? `<p class="bridge-tally">${bridgeSends} ${bridgeSends === 1 ? 'piece' : 'pieces'} of love sent across so far.</p>` : ''}
       <button class="btn btn--gold wide" id="send-love" type="button"${cometFlying ? ' disabled' : ''}>${icon('i-send')}<span>${btnLabel}</span></button>
       <p class="footnote">Distance means nothing when you mean everything.</p>
     `;
@@ -1850,7 +1876,8 @@
   function onCometArrival(dir) {
     var x = dir > 0 ? 11.2 : -11.2;
     spawnBurst(new THREE.Vector3(x, 4.0, -15.5), dir > 0 ? 0xffa0c0 : 0x9fd9ff, 48);
-    playArpeggio([523.25, 659.25, 783.99, 1046.5], 78);
+    bridgeSends++;
+    playArpeggio(bridgeSends % 2 ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 698.46, 880, 1174.66], 78);
     showToast(dir > 0 ? 'Delivered to Arughat. Consider yourself hugged.' : 'Delivered to Assam. I felt that one.', 3000);
     if (currentChapter === 'bridge' && storyOpen) refreshPanel();
   }
@@ -2080,6 +2107,7 @@
         <p class="compliment-text">“${text}”</p>
         <div class="theme-card__foot hide-mobile"><span>Hung with love</span><span>For Zenii</span></div>
       </div>
+      ${ornamentSeen.size >= compliments.length ? `<p class="gift-complete">${icon('i-heart')}<span>All eight ornaments. Every one of them true.</span></p>` : ''}
       <div class="num-grid" role="group" aria-label="Choose an ornament">${pills}</div>
       <button class="btn btn--gold wide" id="next-ornament" type="button">${icon('i-star')}<span>Pick another ornament</span></button>
       <p class="footnote hide-mobile">Eight ornaments. One very lucky tree.</p>
@@ -2112,17 +2140,60 @@
   // ------------------------------------------------------------------------
   var hugSource = null;
   var hugAutoTimer = null;
+  var hugHoldTimer = null;
+  var hugHoldStart = 0;
+  var hugStage = 0;
+  var hugLongest = 0;
+  var HUG_STAGES = [0, 3, 7, 12, 20, 30];
+  var HUG_LINES = [
+    'I am holding you close, Zenii.',
+    'Can you feel that? I am not letting go.',
+    'This is the part where I hold you a little tighter.',
+    'Stay here. The world can wait.',
+    'Still holding. Still yours.',
+    'You can stay as long as you like. I am not going anywhere.'
+  ];
+  var HUG_NOTES = [
+    'I am right here.',
+    'My arms are around you.',
+    'Breathe with me.',
+    'No rush. No distance.',
+    'I can do this all night.',
+    'This is the best part of my day.'
+  ];
+
+  function updateHugHold() {
+    if (!isHugging || !hugHoldStart) return;
+    var secs = Math.max(0, (Date.now() - hugHoldStart) / 1000);
+    var stage = 0;
+    for (var i = 0; i < HUG_STAGES.length; i++) if (secs >= HUG_STAGES[i]) stage = i;
+    hugStage = stage;
+    var status = document.getElementById('hug-status');
+    if (status) status.textContent = HUG_LINES[stage];
+    var timer = document.getElementById('hug-timer');
+    if (timer) timer.textContent = 'Held for ' + Math.floor(secs) + 's · ' + HUG_NOTES[stage];
+    var pad = document.getElementById('hug-pad');
+    if (pad) {
+      pad.classList.toggle('deep', secs >= 6);
+      for (var j = 1; j < HUG_LINES.length; j++) pad.classList.toggle('stage-' + j, j === stage);
+    }
+  }
 
   function renderHug() {
     var holding = isHugging;
+    var timerText = holding
+      ? 'Held for 0s · I am right here.'
+      : (hugLongest > 0 ? 'Your longest hug: ' + hugLongest + 's. Can you beat it?' : 'Hold as long as you like. I am right here.');
     return `
       <p class="lead">Some feelings are too big for words. So hold on.</p>
-      <p class="hide-mobile">Press and hold the heart below, or hold the “Hold hug” button in the dock. I will hold you right back.</p>
+      <p class="hide-mobile">Press and hold the heart below, or hold the “Hold hug” button in the dock. I will hold you right back — and the longer you hold, the warmer it gets.</p>
       <button class="hug-pad${holding ? ' holding' : ''}" id="hug-pad" type="button" aria-label="Press and hold for a warm hug">
+        <span class="hug-hearts" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="hug-visual">${icon('i-hug')}</span>
         <span class="hug-pad__label">${holding ? 'I am holding you close' : 'Press and hold'}</span>
       </button>
-      <p class="hug-status${holding ? ' is-holding' : ''}" id="hug-status">${holding ? 'I am holding you close, Zenii.' : 'Take a breath. I am right here.'}</p>
+      <p class="hug-status${holding ? ' is-holding' : ''}" id="hug-status">${holding ? HUG_LINES[hugStage] : 'Take a breath. I am right here.'}</p>
+      <p class="hug-timer" id="hug-timer">${timerText}</p>
       <p class="footnote">No distance is too far for a proper hug.</p>
     `;
   }
@@ -2157,10 +2228,14 @@
       pad.classList.toggle('holding', isHugging);
       var label = $('.hug-pad__label', pad);
       if (label) label.textContent = isHugging ? 'I am holding you close' : 'Press and hold';
+      if (!isHugging) {
+        pad.classList.remove('deep');
+        for (var i = 1; i < HUG_LINES.length; i++) pad.classList.remove('stage-' + i);
+      }
     }
     var status = document.getElementById('hug-status');
     if (status) {
-      status.textContent = isHugging ? 'I am holding you close, Zenii.' : 'Take a breath. I am right here.';
+      status.textContent = isHugging ? HUG_LINES[hugStage] : 'Take a breath. I am right here.';
       status.classList.toggle('is-holding', isHugging);
     }
   }
@@ -2179,20 +2254,36 @@
         updateAmbient();
         spawnBurst(new THREE.Vector3(-8.6, 3.4, 12.0), 0xff8fb3, 40);
         showToast('The warmest Christmas hug, sent across the miles.', 2800);
+        hugHoldStart = Date.now();
+        hugStage = 0;
+        if (hugHoldTimer) clearInterval(hugHoldTimer);
+        hugHoldTimer = setInterval(updateHugHold, 250);
       }
       updateHugUI();
+      updateHugHold();
     } else {
       if (source === 'hold' && hugSource !== 'hold') return;
       if (!isHugging) return;
       isHugging = false;
       hugSource = null;
       body.classList.remove('hugging');
+      var held = hugHoldStart ? Math.floor((Date.now() - hugHoldStart) / 1000) : 0;
+      if (hugHoldTimer) { clearInterval(hugHoldTimer); hugHoldTimer = null; }
+      hugHoldStart = 0;
+      hugStage = 0;
+      if (held > hugLongest) hugLongest = held;
       if (soundOn) {
         setBgmVolume(lullabyPlaying ? BGM_VOL : (isHugging ? 10 : BGM_VOL));
         stopHugChord();
       }
       updateAmbient();
       updateHugUI();
+      var timerEl = document.getElementById('hug-timer');
+      if (timerEl && storyOpen && currentChapter === 'hug') {
+        if (held >= 1) timerEl.textContent = 'You held on for ' + held + 's. My arms are still there.';
+        else if (hugLongest > 0) timerEl.textContent = 'Your longest hug: ' + hugLongest + 's. Can you beat it?';
+      }
+      if (held >= 8) showToast('That was a ' + held + '-second hug. I felt every one of them.', 3200);
     }
   }
   function hugFromOrb() {
@@ -3505,6 +3596,7 @@
         discovered: Array.from(discovered), loveLevel: loveLevel, promiseIdx: promiseIdx,
         starsLit: starsLit.slice(), cometT: cometT, cometFlying: cometFlying,
         lullabyPlaying: lullabyPlaying, isHugging: isHugging, hugSource: hugSource,
+        hugLongest: hugLongest, bridgeSends: bridgeSends, heartTapCount: heartTapCount,
         letterOpen: letterOpen, letterPage: letterPage, soundOn: soundOn,
         discoveredCount: discovered.size
       };
