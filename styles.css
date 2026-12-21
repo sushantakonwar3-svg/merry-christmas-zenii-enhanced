@@ -268,6 +268,8 @@ body.is-open .intro-content { transform: translateY(-58%); opacity: 0; pointer-e
 .btn:active { transform: translateY(0) scale(.98); }
 .btn[disabled] { opacity: .55; cursor: default; transform: none; }
 .btn.wide { width: 100%; margin-top: 14px; }
+a.btn { text-decoration: none; }
+a.btn.wide { margin-bottom: 6px; }
 
 .btn-open {
   min-height: 56px;
