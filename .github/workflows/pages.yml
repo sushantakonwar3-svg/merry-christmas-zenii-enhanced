@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -20,6 +20,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Sync files from live site
+        run: |
+          set -euo pipefail
+          base="https://merry-christmas-zenii-2l8bbm.freebuff.site"
+          curl -fsSL "$base/" -o index.html
+          curl -fsSL "$base/styles.css" -o styles.css
+          curl -fsSL "$base/app.js" -o app.js
+          mkdir -p assets/photos
+          curl -fsSL "$base/assets/photos/zenii.jpg" -o assets/photos/zenii.jpg
+          curl -fsSL "$base/assets/photos/first-chat.jpg" -o assets/photos/first-chat.jpg
+
+      - name: Commit synced files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html styles.css app.js assets/photos/zenii.jpg assets/photos/first-chat.jpg
+          if git diff --cached --quiet; then
+            echo "Site files are already up to date."
+          else
+            git commit -m "Sync site files and Zenii photos from live site [skip ci]"
+            git push
+          fi
 
       - name: Collect site files
         run: |
