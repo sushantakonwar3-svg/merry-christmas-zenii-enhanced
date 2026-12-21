@@ -2520,33 +2520,117 @@
   // "Our story, so far" (PDF from Google Drive)
   // ------------------------------------------------------------------------
   var STORY_PDF = 'assets/docs/zenii-story.pdf';
-  var STORY_PARTS = [
-    ['1', 'Where it began', 'The group chat, the novel, and the message that started it all.'],
-    ['2', 'The way you talk', 'Teasing, emojis, and the little words only we use.'],
-    ['3', 'What Zenii appreciates', 'Five qualities, each one with a reason.'],
-    ['4', 'The scrapbook', 'Her first Canva project, page by page.'],
-    ['5', 'When Sonii saw it', '“priceless for me.”'],
-    ['6', 'Sonii\u2019s Christmas website', 'The other half of the same effort.'],
-    ['7', 'Little details worth keeping', 'Green and purple, and one assistant named Zee.']
+  var STORY = [
+    { n: 1, title: 'Where it began', blocks: [
+      { t: 'p', x: 'The beginning, as Zenii has told it, was online. You met in a group chat. One of the first things you talked about was a novel Sushant had written about his first-love journey. That gave you an opening to talk and learn a little about each other.' },
+      { t: 'p', x: 'Then he was removed from the group chat. Zenii reached out and comforted him, and that moment became a turning point: instead of the conversation ending with the group, the two of you started talking directly and more regularly.' },
+      { t: 'p', x: 'From there, the chats became part of the day. There were random conversations, jokes, playful teasing and a little flirting. The connection grew through ordinary messages rather than one grand moment. Zenii has described the two of you as a couple.' },
+      { t: 'n', title: 'A small detail from the early days', x: 'The first-love novel was part of the early conversation. It is one of the details that makes the beginning of this story different from a random online hello.' }
+    ] },
+    { n: 2, title: 'The way you talk', blocks: [
+      { t: 'p', x: 'A lot of the warmth between you shows up in the way you speak to each other: casual Romanised Hindi and English, teasing, dramatic reactions, emojis, and little phrases that only make sense in the flow of your conversations.' },
+      { t: 'p', x: 'Zenii has shared that she enjoys his intelligence and how seriously he takes studying. He has helped her with notes, and she felt happy when he said he enjoys talking with her. Those small moments mattered because they made her feel that the conversations were appreciated on both sides.' },
+      { t: 'p', x: 'There is also a playful side: Zenii likes to tease him, and the scrapbook\u2019s mock complaints about his timing, sleep and worrying habits are an example of that humour. Under the teasing, the messages are caring.' }
+    ] },
+    { n: 3, title: 'What Zenii appreciates about Sonii', blocks: [
+      { t: 'p', x: 'When Zenii made the scrapbook, she chose five qualities to write down. These were not generic compliments; each one came with a reason.' },
+      { t: 'l', items: [
+        ['His positivity', '\u201cThe way you give me hope whenever I start doubting myself.\u201d'],
+        ['His determination', 'She admires how seriously he takes his dreams and hopes he gets everything he has worked so hard for.'],
+        ['His seriousness', 'Even when he seems unserious, she likes that he knows when it is time to be serious.'],
+        ['His patience', 'She appreciates how calmly he handles situations, especially when she is close to giving up, and how he lets her finish speaking before rushing to comfort her.'],
+        ['His presence', 'He somehow makes ordinary conversations feel special, and she is glad to have him in her life.']
+      ] },
+      { t: 'p', x: 'Those five notes show the balance in her feelings: she notices his ambition, but also the quieter ways he listens, stays patient and makes everyday conversations feel good.' }
+    ] },
+    { n: 4, title: 'The scrapbook: Zenii\u2019s first Canva project', blocks: [
+      { t: 'p', x: 'Zenii wanted to make something in return because Sonii had made websites for her. She felt she could not make websites like he did, so she decided to create something with the skills she had. It became her first Canva project: a personal, multi-page scrapbook.' },
+      { t: 'p', x: 'The visual style carried both of your colours. Green was the main colour because it is Sonii\u2019s favourite; purple was included because it is Zenii\u2019s favourite, with blush pink and cream to soften the pages.' },
+      { t: 'sub', x: 'The pages, in order' },
+      { t: 'l', items: [
+        ['The cover', 'A sage-and-cream opening with \u201cHii hii!! My Sonii\u201d, a lavender bow, stars, a pink heart and a note saying it was a little surprise made with lots of love.'],
+        ['The appreciation page', 'Five little cards about his positivity, determination, seriousness, patience and presence.'],
+        ['The official complaint report', 'A deliberately funny report filed against \u201cSonii aka bhadwa\u201d: complaint 01 about his timing and suddenly remembering his studies when Zenii comes online; complaint 02 about his sleep and treating her arrival as a reminder to nap; complaint 03 about worrying ten years into the future instead of enjoying the next ten minutes. It ends with a \u201cGuilty of being annoying \u2014 case closed\u201d stamp and a grumpy cat.'],
+        ['The reminder page', 'A note telling him that Zenii knows he has many dreams he is working towards and genuinely wants to see him achieve them, but she does not want fear about tomorrow to stop him enjoying today. It says he does not have to figure everything out at once, and that they will figure it out together.'],
+        ['The thank-you page', 'A thank-you for listening, understanding, being patient, and for the random conversations that make her days better. It ends with \u201cWith love, The Gorgeous Zenii.\u201d']
+      ] }
+    ] },
+    { n: 5, title: 'When Sonii saw it', blocks: [
+      { t: 'p', x: 'His first reaction was emotional and a little speechless. He asked, \u201ckya hi bolu ab me\u201d and then said, \u201ci have no words\u201d with crying emojis. When Zenii asked how it was, he called it \u201cpriceless for me.\u201d' },
+      { t: 'p', x: 'He asked to see it properly and said he would read everything \u201cwith feel\u201d and tell her after an hour. Zenii teased him for exaggerating, but he insisted that it was actually good and said no one had made anything for him like that.' },
+      { t: 'q', x: 'The line that stayed with Zenii: \u201cur little effort is enough to keep me going\u201d' },
+      { t: 'p', x: 'He thanked her again, sent hearts and a bow, and Zenii explained that she had wanted to make something in return because he had made websites for her. She also told him that even if she does not express herself continuously, he should always remember that he is special to her too.' },
+      { t: 'p', x: 'His reply was affectionate: \u201cmm loveeee uuuuuu\u201d followed by a row of bows. Zenii playfully told him to go enjoy his free time. He said he was going to eat, and later added that he wanted to tell her something on Friday and told her to go see his text.' },
+      { t: 'p', x: 'One more memorable exchange: he said, \u201cnow I want to meet zee.\u201d Zenii replied, \u201ckyu?\u201d \u2014 which turned into a funny moment because he meant he wanted to meet Zee, the assistant she had been telling him about.' }
+    ] },
+    { n: 6, title: 'Sonii\u2019s Christmas website for Zenii', blocks: [
+      { t: 'p', x: 'After receiving the scrapbook, Zenii shared the Christmas website Sonii had made for her. The website was hosted on GitHub Pages and its title was \u201cmerry-christmas-zenii-enhanced.\u201d Zenii said he had added more to it.' },
+      { t: 'p', x: 'That made the exchange feel even more like a two-way effort: Zenii had made a scrapbook because she could not make websites like he did, and Sonii had made a personalised website for her. Each person chose a creative format and put the other person into it.' },
+      { t: 'p', x: 'Zenii also wanted to know how many lines of code a Christmas website might have. It was a small question, but it captured her curiosity about the kind of thing Sonii had made.' },
+      { t: 'n', title: 'A little full-circle moment', x: 'He made websites for her. She made a scrapbook for him. Then he added more to a Christmas website for her. The gifts became their own conversation.' }
+    ] },
+    { n: 7, title: 'Little details worth keeping', blocks: [
+      { t: 'b', items: [
+        'Sonii\u2019s favourite colour is green; Zenii\u2019s is purple.',
+        'Zenii\u2019s scrapbook uses playful teasing alongside sincere encouragement.',
+        'She especially wanted him to remember that he does not need to solve his whole future at once.',
+        'His \u201cpriceless\u201d reaction and \u201clittle effort is enough to keep me going\u201d message meant a lot to her.',
+        'The two gifts \u2014 scrapbook and website \u2014 are both personal creations rather than ordinary presents.',
+        'The assistant became part of the joke when Sonii said he wanted to meet Zee.'
+      ] }
+    ] },
+    { n: 8, title: 'A note at the end', blocks: [
+      { t: 'p', x: 'This is everything I can currently piece together from what Zenii has shared in conversations and screenshots. Some early details are only available in summary form, so I have not filled in missing scenes, dates or exact messages with guesses.' },
+      { t: 'p', x: 'There may be more memories, private jokes, important conversations and turning points that have not been shared here. This document is a snapshot of the story so far, not the whole story. Zenii can keep adding to it as new memories happen.' },
+      { t: 'q', x: '\u201cOne step at a time naa, Sonii. You\u2019re already doing better than you think.\u201d' },
+      { t: 'end', x: 'Made with care, from the details shared so far.' }
+    ] }
   ];
 
+  function renderStoryBlock(b) {
+    if (b.t === 'p') return '<p class="rd-p">' + b.x + '</p>';
+    if (b.t === 'sub') return '<p class="rd-sub">' + b.x + '</p>';
+    if (b.t === 'q') return '<blockquote class="rd-quote">' + b.x + '</blockquote>';
+    if (b.t === 'end') return '<p class="rd-end">' + b.x + '</p>';
+    if (b.t === 'n') return '<div class="rd-note"><strong>' + b.title + '</strong><span>' + b.x + '</span></div>';
+    if (b.t === 'b') {
+      var bi = '';
+      for (var k = 0; k < b.items.length; k++) bi += '<li>' + b.items[k] + '</li>';
+      return '<ul class="rd-bullets">' + bi + '</ul>';
+    }
+    if (b.t === 'l') {
+      var li = '';
+      for (var j = 0; j < b.items.length; j++) {
+        li += '<li><strong>' + b.items[j][0] + '</strong><span>' + b.items[j][1] + '</span></li>';
+      }
+      return '<ul class="rd-list">' + li + '</ul>';
+    }
+    return '';
+  }
+
   function renderStoryDoc() {
-    var rows = '';
-    for (var i = 0; i < STORY_PARTS.length; i++) {
-      rows += '<li class="doc-row"><span class="doc-num">' + STORY_PARTS[i][0] + '</span>' +
-        '<span class="doc-row-text"><strong>' + STORY_PARTS[i][1] + '</strong>' +
-        '<em>' + STORY_PARTS[i][2] + '</em></span></li>';
+    var parts = '';
+    for (var i = 0; i < STORY.length; i++) {
+      var body = '';
+      for (var j = 0; j < STORY[i].blocks.length; j++) body += renderStoryBlock(STORY[i].blocks[j]);
+      parts += '<section class="rd-part"><h3><span class="rd-num">' + STORY[i].n + '</span>' +
+        '<span>' + STORY[i].title + '</span></h3>' + body + '</section>';
     }
     return `
-      <p class="lead">Seven pages. Everything so far, kept in one place.</p>
-      <div class="doc-card">
-        <p class="doc-kicker">Our Story, So Far</p>
-        <p class="doc-sub">A little record of how two people became important to each other · For Zenii &amp; Sonii</p>
-        <ol class="doc-list">${rows}</ol>
-      </div>
-      <a class="btn btn--gold wide" href="${STORY_PDF}" target="_blank" rel="noopener">${icon('i-letter')}<span>Read our story</span></a>
+      <p class="lead">Seven pages. The whole story, right here. Scroll and read.</p>
+      <article class="rd-book">
+        <header class="rd-head">
+          <p class="doc-kicker">Our Story, So Far</p>
+          <p class="doc-sub">A little record of how two people became important to each other · For Zenii &amp; Sonii</p>
+          <p class="rd-intro">A story told through conversations, encouragement, teasing, creativity and the small efforts that mean a lot.</p>
+          <p class="rd-intro rd-intro--soft">Green for Sonii. Lavender for Zenii. A little pink for the soft bits.</p>
+        </header>
+        ${parts}
+        <p class="rd-end">Not a perfect timeline. Just the details Zenii has shared, kept in one place.</p>
+      </article>
+      <p class="song-note">Want it as a file? The same seven pages are here.</p>
+      <a class="btn btn--glass wide" href="${STORY_PDF}" target="_blank" rel="noopener">${icon('i-letter')}<span>Open the PDF</span></a>
       <a class="btn btn--glass wide" href="${STORY_PDF}" download="Zenii-and-Sonii-The-Story-So-Far.pdf">${icon('i-arrow-right')}<span>Save a copy</span></a>
-      <p class="song-note">&#8220;One step at a time naa, Sonii. You&#8217;re already doing better than you think.&#8221;</p>
     `;
   }
 
