@@ -2501,9 +2501,9 @@
       <p class="lead">Before the snow, there was this.</p>
       <figure class="chat-card">
         <div class="chat-frame"><img src="${CHAT_PHOTO}" alt="Our first chat on the phone: hello, mr. sushant?, and what she said after she read the story" loading="lazy" /></div>
-        <figcaption>NOV 17, 00:41 · “I just finished reding it hehe”</figcaption>
+        <figcaption>The old account · NOV 17, 00:41 · “I just finished reding it hehe”</figcaption>
       </figure>
-      <p class="song-note">This is where the story began. You read my words, then the messages stopped. I still keep this picture.</p>
+      <p class="song-note">This is the old account. It got blocked only because we both made new ones, and we talk there now. This picture still makes me smile.</p>
     `;
   }
 
