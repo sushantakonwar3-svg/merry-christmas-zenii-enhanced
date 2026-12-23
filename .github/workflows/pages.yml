@@ -38,9 +38,10 @@ jobs:
               echo "kept the repo copy of $out"
             fi
           }
-          pull "$base/" index.html
-          pull "$base/styles.css" styles.css
-          pull "$base/app.js" app.js
+          # A fresh query string skips the CDN cache, so the newest files come down.
+          pull "$base/?v=${GITHUB_RUN_ID}" index.html
+          pull "$base/styles.css?v=${GITHUB_RUN_ID}" styles.css
+          pull "$base/app.js?v=${GITHUB_RUN_ID}" app.js
 
       - name: Collect site files
         run: |
