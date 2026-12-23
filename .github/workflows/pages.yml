@@ -26,15 +26,19 @@ jobs:
         run: |
           set -euo pipefail
           base="https://merry-christmas-zenii-2l8bbm.freebuff.site"
-          for f in index.html styles.css app.js; do
-            if curl -fsS --retry 3 --retry-delay 2 "$base/$f" -o "$f.tmp"; then
-              mv "$f.tmp" "$f"
-              echo "updated $f from the live site"
+          pull() {
+            local url="$1" out="$2"
+            if curl -fsSL --retry 3 --retry-delay 2 "$url" -o "$out.tmp"; then
+              mv "$out.tmp" "$out"
+              echo "updated $out"
             else
-              rm -f "$f.tmp"
-              echo "kept the repo copy of $f"
+              rm -f "$out.tmp"
+              echo "kept the repo copy of $out"
             fi
-          done
+          }
+          pull "$base/" index.html
+          pull "$base/styles.css" styles.css
+          pull "$base/app.js" app.js
 
       - name: Collect site files
         run: |
